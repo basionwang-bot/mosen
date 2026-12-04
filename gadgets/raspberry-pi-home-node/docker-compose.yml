@@ -1,0 +1,22 @@
+services:
+  mosen-home-node:
+    image: node:22-alpine
+    container_name: mosen-home-node
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /workspace
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      MOSEN_SERVER_URL: ${MOSEN_SERVER_URL:-https://app.hermespet.cc}
+      MOSEN_DEVICE_TOKEN: ${MOSEN_DEVICE_TOKEN}
+      HA_BASE_URL: ${HA_BASE_URL:-http://homeassistant.local:8123}
+      HA_LONG_LIVED_TOKEN: ${HA_LONG_LIVED_TOKEN:-}
+    volumes:
+      - ./hooks:/app/hooks:ro
+      - mosen_node_workspace:/workspace
+    command: ["node", "/app/hooks/home-assistant.mjs"]
+
+volumes:
+  mosen_node_workspace:

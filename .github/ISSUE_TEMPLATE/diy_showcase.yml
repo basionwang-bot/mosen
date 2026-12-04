@@ -1,0 +1,19 @@
+name: DIY Build Showcase
+description: Share a custom Mosen desk gadget, Homelab/NAS node hook, or community skill you built!
+title: "[Showcase]: "
+labels: ["showcase", "community"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Project Title
+      placeholder: "e.g. E-Ink Desk Companion + Mechanical Approve Key on ESP32-S3"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: How it works & Hardware / Tools used
+      description: Share photos, short clips, repository links, 3D print files, or custom hook snippets!
+    validations:
+      required: true

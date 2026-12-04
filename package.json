@@ -1,0 +1,29 @@
+{
+  "name": "mosen",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mosen — Persistent AI partners across Web, Desktop (macOS, Windows, Linux), and Mobile (iOS & Android), with an open-source Local Node SDK, Hardware Gadget Firmware, and MCP Plugin Ecosystem.",
+  "license": "Apache-2.0",
+  "homepage": "https://basion.wang/mosen/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/basionwang-bot/mosen.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "check": "pnpm -r build && pnpm -r check",
+    "test": "pnpm -r build && node --test packages/*/dist/*.test.js && node packages/plugin-kit/dist/cli.js validate skills/daily-tech-brief skills/github-pr-shepherd skills/remote-mcp-starter",
+    "validate:skills": "node packages/plugin-kit/dist/cli.js validate skills/daily-tech-brief skills/github-pr-shepherd skills/remote-mcp-starter",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.6",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  }
+}

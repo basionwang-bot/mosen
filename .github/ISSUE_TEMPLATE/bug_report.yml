@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report an issue in @mosen/node-sdk, @mosen/plugin-kit, or hardware gadget firmware.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Component
+      options:
+        - "@mosen/node-sdk (Local Node & CLI Bridge)"
+        - "@mosen/plugin-kit (Skills & MCP Validator)"
+        - "@mosen/protocol (Wire Schemas)"
+        - "gadgets/esp32-approval-desk-buddy"
+        - "gadgets/raspberry-pi-home-node"
+        - "Documentation"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS / Hardware / Node Version
+      placeholder: "macOS 15.4 arm64 · Node v22.14.0 (or ESP32-S3-DevKitC-1)"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear steps to reproduce and actual vs. expected behavior (never paste tokens or private URLs).
+    validations:
+      required: true

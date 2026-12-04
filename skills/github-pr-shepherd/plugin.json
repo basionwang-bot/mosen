@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "github-pr-shepherd",
+  "version": "1.0.0",
+  "description": "Triage pull request diffs, failing CI jobs, and review feedback with explicit push approvals."
+}

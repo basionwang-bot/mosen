@@ -1,0 +1,28 @@
+{
+  "name": "@mosen/node-sdk",
+  "version": "0.1.0",
+  "description": "Open-source Mosen Device Node SDK & CLI — pair macOS, Linux, Windows, Raspberry Pi, or NAS with Mosen, bridge local coding CLIs at zero markup, and register DIY tool hooks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "mosen-node": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@mosen/protocol": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json"
+  }
+}
