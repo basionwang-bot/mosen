@@ -18,15 +18,22 @@ importers:
         specifier: ^5.8.0
         version: 5.9.3
 
+  packages/boopface: {}
+
   packages/node-sdk:
     dependencies:
       '@mosen/protocol':
         specifier: workspace:*
         version: link:../protocol
+      '@mosen/sandbox-kit':
+        specifier: workspace:*
+        version: link:../sandbox-kit
 
   packages/plugin-kit: {}
 
   packages/protocol: {}
+
+  packages/sandbox-kit: {}
 
 packages:
 

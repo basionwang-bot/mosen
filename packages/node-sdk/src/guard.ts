@@ -9,6 +9,7 @@ import { realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { BLOCKED_CREDENTIAL_SEGMENTS, HOST_COMPUTER_MAX_FILE_BYTES } from "@mosen/protocol";
+import { sandboxSecurityGuardRefusal } from "@mosen/sandbox-kit";
 
 export interface CommandGuardVerdict {
   allowed: boolean;
@@ -41,6 +42,13 @@ export function evaluateHostCommand(argv: readonly string[]): CommandGuardVerdic
     return { allowed: false, reason: "Empty command argv" };
   }
   const joined = argv.join(" ");
+  const sandboxRefusal = sandboxSecurityGuardRefusal(joined);
+  if (sandboxRefusal) {
+    return {
+      allowed: false,
+      reason: `Blocked by sandbox security boundary (${sandboxRefusal})`,
+    };
+  }
   for (const rule of CATASTROPHIC_PATTERNS) {
     if (rule.pattern.test(joined)) {
       return { allowed: false, reason: rule.reason };

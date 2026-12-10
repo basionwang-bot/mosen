@@ -2,7 +2,7 @@
   "name": "mosen",
   "private": true,
   "version": "1.0.0",
-  "description": "Mosen — Persistent AI partners across Web, Desktop (macOS, Windows, Linux), and Mobile (iOS & Android), with an open-source Local Node SDK, Hardware Gadget Firmware, and MCP Plugin Ecosystem.",
+  "description": "Mosen — Persistent AI partners across Web, Desktop & Mobile. Open-core repository: Android Call Terminal, Provider-Neutral Sandbox Kit, Cross-Platform BoopFace Expression Engine, Edge Node SDK, Hardware Gadgets & MCP Skills.",
   "license": "Apache-2.0",
   "homepage": "https://basion.wang/mosen/",
   "repository": {

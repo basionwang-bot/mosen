@@ -1,138 +1,139 @@
 <div align="center">
 
 <a href="https://basion.wang/mosen/">
-  <img src="./assets/hero-en.png" alt="Mosen — Persistent AI partners that actually ship work" width="100%" />
+  <img src="./assets/hero-zh.png" alt="Mosen — 真正为你干活的跨端 AI 伙伴" width="100%" />
 </a>
 
 <br />
 
 <p>
-  <a href="./README.zh-CN.md"><strong>简体中文</strong></a> ·
-  <a href="https://basion.wang/mosen/"><strong>Official Website</strong></a> ·
-  <a href="https://basion.wang/mosen/download/"><strong>Download Apps</strong></a> ·
-  <a href="https://app.hermespet.cc"><strong>Web Workspace</strong></a> ·
-  <a href="https://basion.wang/mosen/docs/"><strong>Documentation</strong></a> ·
-  <a href="https://basion.wang/mosen/pricing/"><strong>Pricing</strong></a>
-</p>
-
-<p>
-  <a href="https://basion.wang/mosen/">
-    <img src="https://img.shields.io/badge/Website-basion.wang%2Fmosen-0F62FE?style=flat-square" alt="Official Website" />
+  <a href="https://github.com/basionwang-bot/mosen/releases/latest">
+    <img src="https://img.shields.io/github/v/release/basionwang-bot/mosen?label=Latest%20Release&color=0F62FE&style=flat-square&logo=github" alt="Latest Release" />
   </a>
-  <a href="https://basion.wang/mosen/download/">
-    <img src="https://img.shields.io/badge/Clients-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20iOS%20%7C%20Android-0F172A?style=flat-square" alt="Supported Platforms" />
+  <a href="https://github.com/basionwang-bot/mosen/releases">
+    <img src="https://img.shields.io/github/downloads/basionwang-bot/mosen/total?label=Downloads&color=0AA8D8&style=flat-square" alt="Downloads" />
+  </a>
+  <a href="https://github.com/basionwang-bot/mosen/stargazers">
+    <img src="https://img.shields.io/github/stars/basionwang-bot/mosen?label=Stars&color=F59E0B&style=flat-square" alt="GitHub Stars" />
+  </a>
+  <a href="https://testflight.apple.com/join/UXCFrh9j">
+    <img src="https://img.shields.io/badge/iOS-TestFlight%20公开测试-111111?style=flat-square&logo=apple&logoColor=white" alt="iOS TestFlight" />
   </a>
   <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/Edge%20%26%20DIY%20SDK-Apache--2.0-22C55E?style=flat-square" alt="Apache 2.0 License" />
-  </a>
-  <a href="./SECURITY.md">
-    <img src="https://img.shields.io/badge/Host%20Tunnel-Outbound%20WSS%20Verified-1A78FF?style=flat-square" alt="Outbound Security" />
+    <img src="https://img.shields.io/badge/Open--Core%20Frameworks-Apache--2.0-22C55E?style=flat-square" alt="Apache 2.0" />
   </a>
 </p>
+
+🇨🇳 **简体中文** · 🇺🇸 [English](./README.en.md)
+
+### [下载全平台安装包（GitHub Releases）](https://github.com/basionwang-bot/mosen/releases/latest) · [国内高速下载（上海 COS）](https://basion.wang/mosen/download/) · [加入 iOS TestFlight](https://testflight.apple.com/join/UXCFrh9j) · [打开 Web 工作台](https://app.hermespet.cc)
+
+<sub>覆盖 macOS / Windows / Linux / iOS / Android + 独立安卓电话终端 · 如果 Mosen 对你有启发，欢迎点右上角 ⭐ <b>Star</b> 支持我们！</sub>
 
 </div>
 
 ---
 
-## Meet Mosen
+## AI 伙伴不该只活在一次性的聊天窗口里
 
-**Move past copy-pasting out of disposable chat tabs.** [**Mosen**](https://basion.wang/mosen/) is a cross-device workspace for **persistent AI partners** across **Web**, **Desktop** (`macOS`, `Windows`, `Linux`), and **Native Mobile** (`iOS` & `Android`).
+[**Mosen**](https://basion.wang/mosen/) 是横跨 **Web**、**桌面端（macOS / Windows / Linux）**、**原生移动端（iOS / Android）** 与 **硬件/电话终端** 的持久化 AI 伙伴工作系统。
 
-Every Mosen partner has one continuous identity, a real computer, human-editable Markdown memory, scheduled routines, and explicit approval guardrails:
+每一位 Mosen 伙伴都拥有连续统一的身份、一台真实可持续工作的电脑、人类随时可审阅编辑的 Markdown 长期记忆、定时例行任务（Routines）以及严格可控的三级审批边界（`Ask` · `Auto` · `Never`）：
 
-- **Hybrid Compute at Zero Markup**: Pair your own workstation to run **Claude Code**, **OpenAI Codex**, **Antigravity**, **Gemini CLI**, **OpenCode**, and **Kimi Code** directly in your local git repositories using your existing subscriptions at **zero API markup** — and seamlessly hand off to **24/7 isolated cloud computers** when your laptop lid closes.
-- **Native Continuity Across 5 Surfaces**: Start a deep refactor at your desk, answer an incoming **iPhone CallKit voice call** from your partner while commuting, step into its **live remote screen** to complete a browser sign-in, or approve a `git push` with one tap.
-- **Structured Delivery Beyond Chat Walls**: Partners ship real artifacts — interactive shareable **Pages** (with PDF export), auto-refreshed daily **Follow Cards**, Kanban boards, and multi-partner **Org Work Rooms** with verifiable tool receipts.
-- **Inspectable Memory & Human Sovereignty**: Read-only research runs quietly in the background. Before a partner executes destructive commands, modifies external systems, or sends messages, it pauses with an inline approval card (`Ask` · `Auto` · `Never` policies), while every line of durable memory stays transparent Markdown.
+- **双引擎算力 · 本机 CLI 零差价直连**：配对你的个人电脑，直接在本地代码仓库中无差价调度已登录的 **Claude Code**、**OpenAI Codex**、**Antigravity**、**Gemini CLI**、**OpenCode** 与 **Kimi Code**；合上笔记本外出时，无缝交棒至 **24/7 独立隔离云端电脑沙箱**继续执行。
+- **五大终端 + 真实电话接力**：在桌面端发起任务，通勤路上用 iPhone 接听伙伴打来的 **CallKit 原生语音来电**，随时一键接管伙伴电脑屏幕，甚至用一台闲置安卓机插卡跑 **Mosen Phone**，让 AI 经你批准后替你拨打和接听真实运营商电话。
+- **超越聊天框的结构化交付**：伙伴直接产出可分享/导出 PDF 的 **Pages**、每日自动巡检更新的 **Follow Cards**、任务看板与多人多伙伴同屏协同的 **组织作战室（Org Rooms）**。
+- **核心框架半开源（Open-Core · Apache-2.0）**：把最硬核的**安卓免 Root 电话终端**、**提供商中立沙箱框架与安全守卫**、**跨端 60fps 灵动表情引擎**、**端侧节点安全桥接 SDK** 与 **ESP32/树莓派硬件固件** 全部开源在本仓库，既可逐行审计安全边界，也可直接拆出来用到你自己的 Agent 项目里。
 
 ---
 
-## Product Surfaces
+## 全平台客户端下载（国内高速 + GitHub Releases 双通道）
+
+> 国内网络推荐优先点击 **国内高速直链（上海 COS）**，海外用户或需要 SHA-256 校验可直接从 **GitHub Releases** 获取。桌面端内置自动更新与线上实时同步。
+
+| 平台客户端 | 版本与架构特性 | 国内高速直链（上海 COS） | GitHub Releases |
+| :--- | :--- | :--- | :--- |
+| **macOS 桌面端** | `v0.10.3` · Apple Silicon & Intel 通用包 · 菜单栏托盘、本机桥接与语音 | [**高速下载 `.dmg` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3-universal.dmg) | [**GitHub `.dmg` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
+| **Windows 桌面端** | `v0.10.3` · `x64` 安装程序 · 本机工作区桥接与本地 CLI 调度 | [**高速下载 `.exe` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-Setup-0.10.3.exe) | [**GitHub `.exe` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
+| **Linux 桌面端** | `v0.10.3` · `x64 AppImage` + Ed25519 签名（`.sig`） | [**高速下载 `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3.AppImage) | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
+| **iOS（iPhone / iPad）** | `v1.1.0` · 原生 Liquid Glass · **CallKit** 语音来电 · 屏幕接管 | [**加入 TestFlight 公开测试 ↗**](https://testflight.apple.com/join/UXCFrh9j) | [**TestFlight 入口 ↗**](https://testflight.apple.com/join/UXCFrh9j) |
+| **Android 主客户端** | `v1.1.0` · 原生客户端 · 移动极速审批 · 语音通话 · 折叠屏适配 | [**高速下载 `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk) | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
+| **Android 电话终端** | `v0.1.0` · 备用机插卡专用 · 免 Root UID 2000 纯数字通话节点（**本仓开源**） | [**高速下载 `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
+| **Web 网页工作台** | 免安装浏览器直连，与桌面和手机端毫秒级同步 | [**打开 app.hermespet.cc ↗**](https://app.hermespet.cc) | [**官网与文档 ↗**](https://basion.wang/mosen/) |
+
+---
+
+## 本仓库开源边界与核心框架导览（Open-Core）
+
+我们坚持**透明坦诚的半开源策略**：核心工程骨架、端侧安全边界、跨端视觉引擎、沙箱中立抽象与独立电话/硬件终端全部以 **`Apache-2.0`** 开源在本仓；云端多租户编排、商业计费与完整主客户端工程留在闭源仓库，通过官方托管服务与成品安装包提供开箱即用体验。
+
+<p align="center">
+  <img src="./assets/architecture-diy.svg" alt="Mosen 云端大脑与开源端侧生态架构图" width="100%" />
+</p>
+
+### 已开源的 4 大核心框架 + 硬件与技能生态
+
+| 路径 | 模块名 | 技术亮点（可直接复用或二开） | 协议 |
+| :--- | :--- | :--- | :--- |
+| [`apps/android-phone`](./apps/android-phone/) | **Mosen Phone 安卓电话终端** | 完整原生 Kotlin / Jetpack Compose 项目：免 Root UID 2000 助手（`MosenHelperMain` + `ShellCallAudio`）实现 `DIRECT`/`REDIRECT` 纯数字静音通话音频注入、180 Hz 高通 + 自适应噪声门限滤波、全双工防误触打断（`call.interrupt`）、原生 `InCallService`、6 位配对码与可选桌面启动器模式 | `Apache-2.0` |
+| [`packages/sandbox-kit`](./packages/sandbox-kit/) | **`@mosen/sandbox-kit`** | 提供商中立的 `SandboxProvider` 统一接口、硬安全守卫（拦截 AWS/GCP/阿里云/腾讯云元数据探测、容器 Socket、`/proc/1` 内核敏感路径及 `nsenter`/`unshare`/`mount` 等逃逸原语）、离线 `InMemorySandboxProvider` 与可复用 `runSandboxConformanceSuite()` 一致性测试套件 | `Apache-2.0` |
+| [`packages/boopface`](./packages/boopface/) | **`@mosen/boopface`** | 零依赖 60fps 跨端灵动表情与几何引擎：19 种实时 Agent 状态（含 6 段随机 `thinking` 场景、语音、响铃、审批与彩蛋戳一戳）+ 16 种伙伴轮廓 + 高对比度 SVG 渲染工具，通用于 Web / React Native / Android Compose / ESP32 | `Apache-2.0` + MIT Notice |
+| [`packages/node-sdk`](./packages/node-sdk/) | **`@mosen/node-sdk`** | 纯出站 `wss://` 端侧节点桥接与 CLI（`mosen-node`）：自动发现 6 款本地编程 CLI（`claude`/`codex`/`agy`/`gemini`/`opencode`/`kimi`）、防符号链接逃逸的私钥目录隔离（封锁 `~/.ssh`/`~/.aws`/`~/.gnupg`）、集成沙箱安全守卫与 `defineToolHook()` 自定义工具钩子 | `Apache-2.0` |
+| [`packages/protocol`](./packages/protocol/) | **`@mosen/protocol`** | 零第三方依赖的端云通信帧协议、字节上限与 HTTPS/回环安全源校验器 | `Apache-2.0` |
+| [`packages/plugin-kit`](./packages/plugin-kit/) | **`@mosen/plugin-kit`** | 兼容 **Agent Plugins 1.1.0** 的 `SKILL.md` 与远程 HTTPS MCP 插件脚手架及安全校验 CLI | `Apache-2.0` |
+| [`gadgets/`](./gadgets/) | **ESP32 拍拍键 & 树莓派节点** | 约 ¥59 成本的 ESP32-S3 钴蓝桌面审批拍拍键（PlatformIO C++ 固件）+ 树莓派/NAS 24h 非 root 加固 Home Assistant 节点 | `Apache-2.0` |
+| [`skills/`](./skills/) | **官方起步技能与 MCP 模板** | 可一键导入的 `SKILL.md` 技能与远程 MCP 服务端模板 | `Apache-2.0` |
+
+> **闭源托管部分**：云端多租户编排（API / Worker / Postgres RLS）、商业订阅与计费系统、以及 Web / Desktop / iOS / Android 主客户端完整工程。
+
+---
+
+## 核心产品界面一览
 
 <p align="center">
   <a href="https://basion.wang/mosen/">
-    <img src="./assets/light-shell-chat.webp" alt="Mosen Partner Workspace — Local CLI Bridge & Inline Approval Gate" width="100%" />
+    <img src="./assets/light-shell-chat.webp" alt="Mosen 伙伴工作台 — 本机 CLI 零差价校验与内联安全审批" width="100%" />
   </a>
   <br />
-  <sub><strong>Partner Workspace, Zero-Markup Local CLI Execution &amp; Inline Approval Gate</strong> — continuous partner threads, real-time verification receipts on your paired Mac, and one-click release approval.</sub>
+  <sub><strong>伙伴主工作台 · 本机 CLI 零差价直连与内联审批卡片</strong> —— 单一连续线程、本机执行回执与一键拍板放行。</sub>
 </p>
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <a href="https://basion.wang/mosen/">
-        <img src="./assets/light-following.webp" alt="Mosen Auto-Refreshed Follow Cards" width="100%" />
+        <img src="./assets/light-following.webp" alt="Mosen 自动刷新关注卡片" width="100%" />
       </a>
-      <p align="center"><strong>Follow Cards &amp; Autonomous Pulse</strong><br /><sub>Track daily engineering digests, habits, metrics &amp; release milestones</sub></p>
+      <p align="center"><strong>关注卡片（Follow Cards）</strong><br /><sub>每日自动巡检工程动态、指标与关键里程碑</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://basion.wang/mosen/">
-        <img src="./assets/light-org-rooms.webp" alt="Mosen Multi-Partner Org Rooms" width="100%" />
+        <img src="./assets/light-org-rooms.webp" alt="Mosen 组织协作作战室" width="100%" />
       </a>
-      <p align="center"><strong>Multi-Partner Org Work Rooms</strong><br /><sub>Coordinate human teammates and specialized AI partners in one room</sub></p>
+      <p align="center"><strong>组织协作室（Org Rooms）</strong><br /><sub>人类成员与多位专职 AI 伙伴同屏协作与精准点名</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://basion.wang/mosen/">
-        <img src="./assets/light-org-tasks.webp" alt="Mosen Verifiable Task Receipts" width="100%" />
+        <img src="./assets/light-org-tasks.webp" alt="Mosen 结构化任务回执与验收" width="100%" />
       </a>
-      <p align="center"><strong>Structured Tasks &amp; Verification</strong><br /><sub>Dual human/AI ownership, auditable execution timelines &amp; sign-off</sub></p>
+      <p align="center"><strong>结构化任务回执与验收</strong><br /><sub>完整留存工具执行证据，支持一键验收确认</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://basion.wang/mosen/">
-        <img src="./assets/light-market.webp" alt="Mosen Partner Market" width="100%" />
+        <img src="./assets/light-market.webp" alt="Mosen 伙伴市场" width="100%" />
       </a>
-      <p align="center"><strong>Partner Market &amp; Templates</strong><br /><sub>Hire curated specialist partners with pre-wired skills &amp; routines</sub></p>
+      <p align="center"><strong>伙伴市场与模板</strong><br /><sub>一键录用预置技能与例行巡检的专职伙伴</sub></p>
     </td>
   </tr>
 </table>
 
 ---
 
-## Get Mosen Across Every Device
+## 3 分钟开发者快速上手
 
-Download the official clients at **[basion.wang/mosen/download](https://basion.wang/mosen/download/)** or launch the **[Web Workspace](https://app.hermespet.cc)**:
-
-| Surface                     | Architecture / Capabilities                                                       | Get Started                                                                        |
-| :-------------------------- | :-------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
-| **macOS Desktop**           | Universal (`Apple Silicon` & `Intel`) · Native Host Bridge, Tray & Speech         | [**Download at basion.wang/mosen ↗**](https://basion.wang/mosen/download/#mac)     |
-| **Windows Desktop**         | `x64` & `ARM64` · Native Host Computer Bridge & Local CLI Runner                  | [**Download at basion.wang/mosen ↗**](https://basion.wang/mosen/download/#windows) |
-| **Linux Desktop**           | `AppImage` / `.deb` (`x86_64` & `ARM64`) · Workstation Host Bridge                | [**Download at basion.wang/mosen ↗**](https://basion.wang/mosen/download/#linux)   |
-| **iOS (`iPhone` & `iPad`)** | Native Liquid Glass UI · **CallKit** Voice Calls · Live Screen Takeover · Widgets | [**Get iOS App ↗**](https://basion.wang/mosen/download/#ios)                       |
-| **Android**                 | Native Client · Push Approvals · Voice Calls · Foldable Support                   | [**Get Android App ↗**](https://basion.wang/mosen/download/#android)               |
-| **Web Workspace**           | Zero-install browser workspace synced in real time across all surfaces            | [**Open app.hermespet.cc ↗**](https://app.hermespet.cc)                            |
-
----
-
-## Open-Source Edge & DIY Ecosystem _(What's in This Repository)_
-
-While Mosen's managed cloud brain, multi-device sync, and native clients are operated as a seamless service at **[basion.wang/mosen](https://basion.wang/mosen/)**, **everything that runs on your personal computer, touches your local filesystem, or connects DIY hardware and skills is 100% open-source (`Apache-2.0`) right here.**
-
-You can audit every local security boundary line by line — and tinkerers can build custom compute nodes, physical desk companions, Homelab bridges, and MCP skills that plug straight into Mosen.
-
-<p align="center">
-  <img src="./assets/architecture-diy.svg" alt="Mosen Cloud Brain and Open-Source DIY Edge Architecture" width="100%" />
-</p>
-
-### Repository Map
-
-| Path                                                                        | Package / Kit               | What You Can Audit or DIY                                                                                                                                                                                                                                                                       |
-| :-------------------------------------------------------------------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`packages/node-sdk`](./packages/node-sdk/)                                 | **`@mosen/node-sdk`**       | Pair any Mac, Linux, Windows, Raspberry Pi, or NAS outbound over `wss://`; auto-discover 6 local coding CLIs (`claude`, `codex`, `agy`, `gemini`, `opencode`, `kimi`); enforce credential isolation (`~/.ssh`, `~/.aws`, `~/.gnupg` blocked); register custom DIY hooks via `defineToolHook()`. |
-| [`packages/protocol`](./packages/protocol/)                                 | **`@mosen/protocol`**       | Zero-dependency wire protocol schemas, byte caps, and HTTPS/loopback origin validators shared across nodes and hardware gadgets.                                                                                                                                                                |
-| [`packages/plugin-kit`](./packages/plugin-kit/)                             | **`@mosen/plugin-kit`**     | CLI validator & scaffolder (`mosen-plugin`) for declarative `SKILL.md` playbooks and remote HTTPS MCP connectors (**Agent Plugins 1.1.0**).                                                                                                                                                     |
-| [`gadgets/esp32-approval-desk-buddy`](./gadgets/esp32-approval-desk-buddy/) | **ESP32-S3 Desk Buddy**     | ~¥59 / USD 9 PlatformIO C++ firmware for a Cobalt Blue Mosen desk companion with blinking white eyes and a **tactile mechanical key switch** to Tap-to-Approve / Hold-to-Reject pending actions.                                                                                                |
-| [`gadgets/raspberry-pi-home-node`](./gadgets/raspberry-pi-home-node/)       | **RPi / NAS Home Node**     | Hardened non-root Docker Compose stack + customizable **Home Assistant** LAN hook without exposing your home network to the internet.                                                                                                                                                           |
-| [`skills/`](./skills/)                                                      | **Official Starter Skills** | Ready-to-import `SKILL.md` playbooks (`daily-tech-brief`, `github-pr-shepherd`) and `remote-mcp-starter` template.                                                                                                                                                                              |
-
----
-
-## Quick Start for DIY Builders
-
-### 1. Clone, Build & Verify Locally
-
-Requires **Node.js >= 22** and **pnpm** (zero third-party runtime dependencies across all SDK packages):
+所有 TypeScript 核心包均为 **零第三方运行时依赖**（Node.js `>= 22` + `pnpm`）：
 
 ```bash
 git clone https://github.com/basionwang-bot/mosen.git
@@ -141,13 +142,39 @@ pnpm install
 pnpm test
 ```
 
-### 2. Inspect Discovered Local Coding CLIs
+### 1. 用 `@mosen/sandbox-kit` 拦截逃逸命令 & 跑离线一致性测试
 
-```bash
-node packages/node-sdk/dist/cli.js doctor
+```ts
+import {
+  InMemorySandboxProvider,
+  runSandboxConformanceSuite,
+  sandboxSecurityGuardRefusal,
+} from "@mosen/sandbox-kit";
+
+// 拦截云元数据 SSRF、容器 Socket 与逃逸原语
+sandboxSecurityGuardRefusal("curl http://169.254.169.254/latest/meta-data/"); // "cloud_metadata"
+sandboxSecurityGuardRefusal("nsenter -t 1 -m -u -i -n -p sh");                 // "escape_primitive"
+
+// 验证你自己的 Docker / Incus / K8s / E2B 沙箱适配器
+await runSandboxConformanceSuite(new InMemorySandboxProvider());
 ```
 
-### 3. Build a Custom DIY Node Hook in 20 Lines
+### 2. 用 `@mosen/boopface` 在任意平台驱动 60fps 灵动表情
+
+```ts
+import {
+  boopFaceNotificationSource,
+  MOSEN_PALETTE,
+  sampleFace,
+} from "@mosen/boopface";
+
+const frame = sampleFace("thinking", performance.now(), false, null, {
+  thinkingScene: "magnify",
+});
+const iconSvg = boopFaceNotificationSource(MOSEN_PALETTE.cobalt, "squircle");
+```
+
+### 3. 用 `@mosen/node-sdk` 20 行把树莓派 / Mac / NAS 变成自定义工具节点
 
 ```ts
 import { defineToolHook, HookRegistry, MosenNodeClient } from "@mosen/node-sdk";
@@ -155,9 +182,8 @@ import { defineToolHook, HookRegistry, MosenNodeClient } from "@mosen/node-sdk";
 const hooks = new HookRegistry().register(
   defineToolHook({
     name: "studio-light",
-    description: "Toggle studio desk lamp on the local network.",
+    description: "控制工作室局域网智能台灯。",
     async handler(input) {
-      // Runs locally on your Raspberry Pi / Mac mini — zero inbound ports opened!
       return { lamp: input.state ?? "on" };
     },
   }),
@@ -171,30 +197,28 @@ new MosenNodeClient({
 }).start();
 ```
 
-### 4. Scaffold & Validate a Custom Mosen Skill
+### 4. 从源码编译 `Mosen Phone` 安卓电话终端
 
 ```bash
-node packages/plugin-kit/dist/cli.js init ./my-skill release-shepherd
-node packages/plugin-kit/dist/cli.js validate ./my-skill
+cd apps/android-phone
+./gradlew :app:assembleDebug
 ```
 
-Dive deeper in the technical guides:
-
-- **[Host Security & Sovereignty Model](./docs/security-model.md)** — Outbound WSS tunnel, symlink-safe credential blocklists & 3-tier approvals
-- **[DIY Node & Local CLI Bridge Guide](./docs/diy-node-guide.md)** — Headless pairing, 6 supported coding CLIs & custom `defineToolHook` examples
-- **[Hardware Gadgets Guide](./gadgets/README.md)** — ESP32-S3 Mechanical Approval Desk Buddy & Raspberry Pi / NAS Homelab Node
-- **[Skill & Remote MCP Specification](./docs/plugin-spec.md)** — Agent Plugins 1.1.0 schema rules & GitHub import workflow
+更多深入文档：
+- [Mosen Phone 免 Root 安卓电话终端架构与编译指南](./apps/android-phone/README.md)
+- [本机安全边界与人类主权白皮书](./docs/security-model.md)
+- [DIY 节点与本地 CLI 桥接指南](./docs/diy-node-guide.md)
+- [ESP32 桌面拍拍键与树莓派节点硬件指南](./gadgets/README.md)
+- [Agent Plugins 1.1.0 技能与远程 MCP 规范](./docs/plugin-spec.md)
 
 ---
 
-## Community, Security & Links
+## 社区、反馈与开源协议
 
-- **Official Product & Downloads**: [basion.wang/mosen](https://basion.wang/mosen/)
-- **Web Workspace**: [app.hermespet.cc](https://app.hermespet.cc)
-- **DIY Showcase**: Built a 3D-printed ESP32 desk buddy, e-ink status display, or Homelab hook? [Share it in Showcases ↗](https://github.com/basionwang-bot/mosen/issues/new?template=diy_showcase.yml)
-- **Security Disclosures**: Please report security vulnerabilities privately to **basionwang@gmail.com** (see [SECURITY.md](./SECURITY.md)).
-- **Author**: Basion Wang ([basion.wang](https://basion.wang/) · [@Basionwang](https://x.com/Basionwang))
+- **喜欢这个项目？** 请点击页面右上角的 ⭐ **Star**，让更多开发者看到这套跨端 AI 伙伴与端侧开源生态！
+- **官方网站与下载中心**：[basion.wang/mosen](https://basion.wang/mosen/) · [下载页](https://basion.wang/mosen/download/)
+- **问题反馈与 DIY 作品展示**：[提交 Issue / DIY Showcase ↗](https://github.com/basionwang-bot/mosen/issues)
+- **安全漏洞私密上报**：请发送邮件至 **basionwang@gmail.com**（详见 [SECURITY.md](./SECURITY.md)）。
+- **作者**：王百琛（Basion Wang） · [basion.wang](https://basion.wang/) · [@Basionwang](https://x.com/Basionwang)
 
-## License
-
-All SDK packages, wire protocols, hardware gadget firmware, and starter skills in this repository are licensed under the **[Apache License 2.0](./LICENSE)**.
+本仓库所有开源代码、协议、引擎与硬件固件均基于 **[Apache License 2.0](./LICENSE)** 协议发布，第三方致谢见 [NOTICE.md](./NOTICE.md)。

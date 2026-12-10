@@ -1,0 +1,23 @@
+{
+  "name": "@mosen/boopface",
+  "version": "0.1.0",
+  "description": "Cross-platform 60fps AI partner expression & silhouette engine for Web SVG, React Native, Android Compose, and ESP32 displays.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json"
+  }
+}
