@@ -51,15 +51,15 @@ Every Mosen partner has one continuous identity, a real computer, human-editable
 
 > Direct installers are published on both **GitHub Releases** (global + SHA-256 verification) and **China High-Speed COS Mirror** (fast in mainland China). Desktop builds include built-in auto-updates.
 
-| Platform | Version & Highlights | GitHub Releases | China Fast Mirror (COS) |
-| :--- | :--- | :--- | :--- |
-| **macOS Desktop** | `v0.10.3` · Universal (`Apple Silicon` & `Intel`) · Tray, Host Bridge & Speech | [**GitHub `.dmg` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) | [**Fast Mirror `.dmg` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3-universal.dmg) |
-| **Windows Desktop** | `v0.10.3` · `x64` Installer · Local Workspace Bridge & CLI Runner | [**GitHub `.exe` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) | [**Fast Mirror `.exe` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-Setup-0.10.3.exe) |
-| **Linux Desktop** | `v0.10.3` · `x64 AppImage` + Ed25519 Signature (`.sig`) | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) | [**Fast Mirror `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3.AppImage) |
-| **iOS (`iPhone` & `iPad`)** | `v1.1.0` · Native Liquid Glass · **CallKit** Calls · Live Screen Takeover | [**Join TestFlight ↗**](https://testflight.apple.com/join/UXCFrh9j) | [**Join TestFlight ↗**](https://testflight.apple.com/join/UXCFrh9j) |
-| **Android App** | `v1.1.0` · Native Client · Push Approvals · Voice Calls · Foldables | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) | [**Fast Mirror `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk) |
-| **Android Phone Terminal** | `v0.1.0` · Spare SIM Phone · Rootless UID 2000 Digital Audio (**Open-Source**) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) | [**Fast Mirror `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) |
-| **Web Workspace** | Zero-install browser workspace synced in real time across devices | [**Open app.hermespet.cc ↗**](https://app.hermespet.cc) | [**Official Site ↗**](https://basion.wang/mosen/) |
+| Platform                    | Version & Highlights                                                           | GitHub Releases                                                                           | China Fast Mirror (COS)                                                                         |
+| :-------------------------- | :----------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
+| **macOS Desktop**           | `v0.10.3` · Universal (`Apple Silicon` & `Intel`) · Tray, Host Bridge & Speech | [**GitHub `.dmg` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            | [**Fast Mirror `.dmg` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3-universal.dmg) |
+| **Windows Desktop**         | `v0.10.3` · `x64` Installer · Local Workspace Bridge & CLI Runner              | [**GitHub `.exe` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            | [**Fast Mirror `.exe` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-Setup-0.10.3.exe)     |
+| **Linux Desktop**           | `v0.10.3` · `x64 AppImage` + Ed25519 Signature (`.sig`)                        | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       | [**Fast Mirror `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3.AppImage) |
+| **iOS (`iPhone` & `iPad`)** | `v1.1.0` · Native Liquid Glass · **CallKit** Calls · Live Screen Takeover      | [**Join TestFlight ↗**](https://testflight.apple.com/join/UXCFrh9j)                       | [**Join TestFlight ↗**](https://testflight.apple.com/join/UXCFrh9j)                             |
+| **Android App**             | `v1.1.0` · Native Client · Push Approvals · Voice Calls · Foldables            | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       | [**Fast Mirror `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk)             |
+| **Android Phone Terminal**  | `v0.1.0` · Spare SIM Phone · Rootless UID 2000 Digital Audio (**Open-Source**) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) | [**Fast Mirror `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) |
+| **Web Workspace**           | Zero-install browser workspace synced in real time across devices              | [**Open app.hermespet.cc ↗**](https://app.hermespet.cc)                                   | [**Official Site ↗**](https://basion.wang/mosen/)                                               |
 
 ---
 
@@ -71,16 +71,16 @@ We follow a transparent **Open-Core** model: our standalone frameworks, edge sec
   <img src="./assets/architecture-diy.svg" alt="Mosen Cloud Brain and Open-Source Edge Architecture" width="100%" />
 </p>
 
-| Path | Package / Project | What You Can Audit, Reuse, or Hack On | License |
-| :--- | :--- | :--- | :--- |
-| [`apps/android-phone`](./apps/android-phone/) | **Mosen Phone (Android Terminal)** | Full Kotlin / Jetpack Compose app: rootless UID 2000 `MosenHelperMain` + `ShellCallAudio` digital PCM call injection (`DIRECT`/`REDIRECT`), 180 Hz high-pass + adaptive noise-gate DSP, full-duplex `call.interrupt` barge-in, native `InCallService`, 6-digit pairing & optional launcher mode | `Apache-2.0` |
-| [`packages/sandbox-kit`](./packages/sandbox-kit/) | **`@mosen/sandbox-kit`** | Provider-neutral `SandboxProvider` contract, hard security guard (blocking IMDS/cloud metadata probes, container sockets, sensitive `/proc/1` & host paths, and escape primitives), deterministic `InMemorySandboxProvider` & reusable `runSandboxConformanceSuite()` | `Apache-2.0` |
-| [`packages/boopface`](./packages/boopface/) | **`@mosen/boopface`** | Zero-dependency 60fps cross-platform AI expression engine: 19 live states (6 randomized thinking vignettes, speaking, ringing, approval, poke easter eggs), 16 silhouettes & high-contrast SVG helpers for Web / React Native / Compose / ESP32 | `Apache-2.0` + MIT Notice |
-| [`packages/node-sdk`](./packages/node-sdk/) | **`@mosen/node-sdk`** | Outbound `wss://` edge node bridge & CLI (`mosen-node`): auto-discovers 6 local coding CLIs (`claude`, `codex`, `agy`, `gemini`, `opencode`, `kimi`), symlink-safe credential directory blocklists, sandbox guard checks & `defineToolHook()` | `Apache-2.0` |
-| [`packages/protocol`](./packages/protocol/) | **`@mosen/protocol`** | Zero-dependency wire protocol schemas, byte caps, and HTTPS/loopback origin validators | `Apache-2.0` |
-| [`packages/plugin-kit`](./packages/plugin-kit/) | **`@mosen/plugin-kit`** | **Agent Plugins 1.1.0** CLI scaffolder & validator (`mosen-plugin`) for `SKILL.md` playbooks & remote HTTPS MCP servers | `Apache-2.0` |
-| [`gadgets/`](./gadgets/) | **ESP32 Desk Buddy & RPi Node** | ~USD 9 ESP32-S3 mechanical approval button firmware (PlatformIO C++) + hardened non-root Raspberry Pi / NAS Home Assistant node | `Apache-2.0` |
-| [`skills/`](./skills/) | **Starter Skills & MCP Templates** | Ready-to-import `SKILL.md` playbooks and remote MCP starter template | `Apache-2.0` |
+| Path                                              | Package / Project                  | What You Can Audit, Reuse, or Hack On                                                                                                                                                                                                                                                           | License                   |
+| :------------------------------------------------ | :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------ |
+| [`apps/android-phone`](./apps/android-phone/)     | **Mosen Phone (Android Terminal)** | Full Kotlin / Jetpack Compose app: rootless UID 2000 `MosenHelperMain` + `ShellCallAudio` digital PCM call injection (`DIRECT`/`REDIRECT`), 180 Hz high-pass + adaptive noise-gate DSP, full-duplex `call.interrupt` barge-in, native `InCallService`, 6-digit pairing & optional launcher mode | `Apache-2.0`              |
+| [`packages/sandbox-kit`](./packages/sandbox-kit/) | **`@mosen/sandbox-kit`**           | Provider-neutral `SandboxProvider` contract, hard security guard (blocking IMDS/cloud metadata probes, container sockets, sensitive `/proc/1` & host paths, and escape primitives), deterministic `InMemorySandboxProvider` & reusable `runSandboxConformanceSuite()`                           | `Apache-2.0`              |
+| [`packages/boopface`](./packages/boopface/)       | **`@mosen/boopface`**              | Zero-dependency 60fps cross-platform AI expression engine: 19 live states (6 randomized thinking vignettes, speaking, ringing, approval, poke easter eggs), 16 silhouettes & high-contrast SVG helpers for Web / React Native / Compose / ESP32                                                 | `Apache-2.0` + MIT Notice |
+| [`packages/node-sdk`](./packages/node-sdk/)       | **`@mosen/node-sdk`**              | Outbound `wss://` edge node bridge & CLI (`mosen-node`): auto-discovers 6 local coding CLIs (`claude`, `codex`, `agy`, `gemini`, `opencode`, `kimi`), symlink-safe credential directory blocklists, sandbox guard checks & `defineToolHook()`                                                   | `Apache-2.0`              |
+| [`packages/protocol`](./packages/protocol/)       | **`@mosen/protocol`**              | Zero-dependency wire protocol schemas, byte caps, and HTTPS/loopback origin validators                                                                                                                                                                                                          | `Apache-2.0`              |
+| [`packages/plugin-kit`](./packages/plugin-kit/)   | **`@mosen/plugin-kit`**            | **Agent Plugins 1.1.0** CLI scaffolder & validator (`mosen-plugin`) for `SKILL.md` playbooks & remote HTTPS MCP servers                                                                                                                                                                         | `Apache-2.0`              |
+| [`gadgets/`](./gadgets/)                          | **ESP32 Desk Buddy & RPi Node**    | ~USD 9 ESP32-S3 mechanical approval button firmware (PlatformIO C++) + hardened non-root Raspberry Pi / NAS Home Assistant node                                                                                                                                                                 | `Apache-2.0`              |
+| [`skills/`](./skills/)                            | **Starter Skills & MCP Templates** | Ready-to-import `SKILL.md` playbooks and remote MCP starter template                                                                                                                                                                                                                            | `Apache-2.0`              |
 
 ---
 
@@ -148,7 +148,7 @@ import {
 } from "@mosen/sandbox-kit";
 
 sandboxSecurityGuardRefusal("curl http://169.254.169.254/latest/meta-data/"); // "cloud_metadata"
-sandboxSecurityGuardRefusal("nsenter -t 1 -m -u -i -n -p sh");                 // "escape_primitive"
+sandboxSecurityGuardRefusal("nsenter -t 1 -m -u -i -n -p sh"); // "escape_primitive"
 
 await runSandboxConformanceSuite(new InMemorySandboxProvider());
 ```
@@ -195,6 +195,7 @@ cd apps/android-phone
 ```
 
 Technical guides:
+
 - [Mosen Phone Android Terminal Guide](./apps/android-phone/README.md)
 - [Host Security & Sovereignty Model](./docs/security-model.md)
 - [DIY Node & Local CLI Bridge Guide](./docs/diy-node-guide.md)
