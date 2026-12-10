@@ -14,6 +14,10 @@ data class ShellHelperState(
     val connected: Boolean = false,
     val helperPid: Int? = null,
     val callAudioReady: Boolean = false,
+    val virtualDisplayReady: Boolean = false,
+    val virtualDisplayActive: Boolean = false,
+    val virtualDisplayId: Int = -1,
+    val virtualDisplayAppLabel: String? = null,
     val directSupported: Boolean = false,
     val redirectSupported: Boolean = false,
     val reason: String? = null,
@@ -66,6 +70,19 @@ object ShellHelperClient {
 
     fun isCallAudioReady(): Boolean = _state.value.connected && _state.value.callAudioReady
 
+    fun isVirtualDisplayReady(): Boolean = _state.value.connected && _state.value.virtualDisplayReady
+
+    fun runShellCommand(command: String): Pair<Int, String> {
+        val current = synchronized(lock) { shell } ?: return -1 to "helper not connected"
+        if (!current.asBinder().isBinderAlive) return -1 to "helper dead"
+        return try {
+            val res = current.runCommand(command)
+            (res?.getInt("exitCode", -1) ?: -1) to (res?.getString("output").orEmpty())
+        } catch (err: Throwable) {
+            -1 to (err.message ?: err.javaClass.simpleName)
+        }
+    }
+
     fun refreshProbe(): ShellHelperState {
         synchronized(lock) {
             val current = shell
@@ -82,11 +99,21 @@ object ShellHelperClient {
 
     private fun refreshProbeLocked(helper: IMosenShell, pid: Int?) {
         val probe = runCatching { helper.probeCallAudio(ShellCallAudio.AUTO) }.getOrNull()
+        val vdProbe = runCatching { helper.virtualDisplayAction("probe", null) }.getOrNull()
+        val vdReady = vdProbe?.getBoolean("ready", false) == true
+        val vdActive = vdProbe?.getBoolean("active", false) == true
+        val vdId = vdProbe?.getInt("displayId", -1) ?: -1
+        val vdApp = vdProbe?.getString("activeAppLabel")?.takeIf { it.isNotBlank() }
+
         if (probe == null) {
             _state.value = ShellHelperState(
                 connected = true,
                 helperPid = pid,
                 callAudioReady = false,
+                virtualDisplayReady = vdReady,
+                virtualDisplayActive = vdActive,
+                virtualDisplayId = vdId,
+                virtualDisplayAppLabel = vdApp,
                 reason = "通话音频通道探测失败",
             )
             return
@@ -95,15 +122,62 @@ object ShellHelperClient {
         val direct = probe.getBoolean("direct", false)
         val redirect = probe.getBoolean("redirect", false)
         val reason = probe.getString("reason")?.takeIf { it.isNotBlank() }
-        Log.i(TAG, "Shell helper probe: pid=$pid ready=$ready direct=$direct redirect=$redirect reason=$reason")
+        Log.i(
+            TAG,
+            "Shell helper probe: pid=$pid audioReady=$ready vdReady=$vdReady vdActive=$vdActive vdId=$vdId",
+        )
         _state.value = ShellHelperState(
             connected = true,
             helperPid = pid,
             callAudioReady = ready,
+            virtualDisplayReady = vdReady,
+            virtualDisplayActive = vdActive,
+            virtualDisplayId = vdId,
+            virtualDisplayAppLabel = vdApp,
             directSupported = direct,
             redirectSupported = redirect,
             reason = reason,
         )
+    }
+
+    fun virtualDisplayAction(action: String, args: Bundle? = null): Bundle {
+        val current = synchronized(lock) { shell }
+        if (current == null || !current.asBinder().isBinderAlive) {
+            return Bundle().apply {
+                putBoolean("ok", false)
+                putString("error", "UID 2000 助手未连接，请先激活助手进程")
+            }
+        }
+        val result = try {
+            current.virtualDisplayAction(action, args) ?: Bundle().apply {
+                putBoolean("ok", false)
+                putString("error", "虚拟屏返回空结果")
+            }
+        } catch (err: Throwable) {
+            Bundle().apply {
+                putBoolean("ok", false)
+                putString("error", err.message ?: err.javaClass.simpleName)
+            }
+        }
+        if (action == "ensure" || action == "launch_app" || action == "close" || action == "status" || action == "takeover") {
+            val active = when (action) {
+                "close" -> false
+                else -> result.getBoolean("active", result.getInt("displayId", -1) > 0)
+            }
+            val id = if (active) result.getInt("displayId", _state.value.virtualDisplayId) else -1
+            val label = when (action) {
+                "close" -> null
+                else -> result.getString("appLabel")?.takeIf { it.isNotBlank() }
+                    ?: result.getString("activeAppLabel")?.takeIf { it.isNotBlank() }
+                    ?: _state.value.virtualDisplayAppLabel
+            }
+            _state.value = _state.value.copy(
+                virtualDisplayActive = active,
+                virtualDisplayId = id,
+                virtualDisplayAppLabel = label,
+            )
+        }
+        return result
     }
 
     fun openCallAudio(mode: Int = ShellCallAudio.AUTO): Pair<DigitalCallPipes?, String?> {

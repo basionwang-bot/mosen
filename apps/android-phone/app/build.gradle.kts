@@ -5,7 +5,13 @@ plugins {
 }
 
 val appIdProp = providers.gradleProperty("MOSEN_PHONE_APP_ID").orElse("com.mosen.phone").get()
-val defaultServerUrlProp = providers.gradleProperty("MOSEN_PHONE_SERVER_URL").orElse("").get()
+val defaultServerUrlProp =
+    providers.gradleProperty("MOSEN_PHONE_SERVER_URL")
+        .orElse(providers.environmentVariable("MOSEN_PHONE_SERVER_URL"))
+        .orElse("https://app.hermespet.cc")
+        .get()
+        .trim()
+        .ifEmpty { "https://app.hermespet.cc" }
 val releaseStoreFileProp =
     providers.gradleProperty("MOSEN_PHONE_STORE_FILE")
         .orElse(providers.environmentVariable("MOSEN_PHONE_STORE_FILE"))
@@ -39,8 +45,8 @@ android {
         applicationId = appIdProp
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         buildConfigField("String", "DEFAULT_SERVER_URL", "\"${defaultServerUrlProp.replace("\"", "\\\"")}\"")
     }
@@ -111,4 +117,5 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    testImplementation("junit:junit:4.13.2")
 }

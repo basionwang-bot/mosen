@@ -7,13 +7,22 @@ import android.content.pm.PackageManager
 class TerminalPrefs(private val context: Context) {
     private val prefs = context.getSharedPreferences("mosen_phone_terminal", Context.MODE_PRIVATE)
 
+    val defaultServerUrl: String
+        get() = normalizeServerUrl(BuildConfig.DEFAULT_SERVER_URL)
+            .ifEmpty { DEFAULT_CLOUD_SERVER_URL }
+
     var serverUrl: String
         get() {
             val saved = prefs.getString("server_url", null)?.trim().orEmpty()
-            return if (saved.isNotEmpty()) saved else BuildConfig.DEFAULT_SERVER_URL
+            return if (saved.isNotEmpty()) saved else defaultServerUrl
         }
         set(value) {
-            prefs.edit().putString("server_url", normalizeServerUrl(value)).apply()
+            val normalized = normalizeServerUrl(value)
+            if (normalized.isEmpty() || normalized == defaultServerUrl) {
+                prefs.edit().remove("server_url").apply()
+            } else {
+                prefs.edit().putString("server_url", normalized).apply()
+            }
         }
 
     var deviceToken: String?
@@ -94,6 +103,8 @@ class TerminalPrefs(private val context: Context) {
     }
 
     companion object {
+        const val DEFAULT_CLOUD_SERVER_URL = "https://app.hermespet.cc"
+
         fun normalizeServerUrl(raw: String): String {
             val trimmed = raw.trim().trimEnd('/')
             if (trimmed.isEmpty()) return ""

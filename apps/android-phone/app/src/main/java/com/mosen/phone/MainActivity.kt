@@ -68,6 +68,8 @@ class MainActivity : ComponentActivity() {
         if (engine.prefs.isPaired()) {
             PhoneTerminalService.start(this)
             engine.ensureConnected()
+        } else {
+            engine.ensurePairingActive()
         }
     }
 

@@ -26,9 +26,15 @@ interface IMosenShell {
     /** Returns live diagnostics (bytes transferred, peak level, routed devices). */
     Bundle callAudioStats(IBinder owner) = 6;
 
-    /** Executes a shell command under UID 2000 for diagnostics and future device automation. */
+    /** Executes a shell command under UID 2000 for diagnostics and device automation. */
     Bundle runCommand(String command) = 7;
 
     /** Releases all active resources held by the helper without exiting the daemon. */
     void releaseAll() = 8;
+
+    /**
+     * Executes a virtual-display action (probe, ensure, close, status, list_apps, launch_app,
+     * screenshot, ui_tree, tap, swipe, key, type_text, takeover) strictly isolated from display 0.
+     */
+    Bundle virtualDisplayAction(String action, in Bundle args) = 9;
 }

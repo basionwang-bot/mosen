@@ -15,7 +15,7 @@
 - **免 Root 纯数字静音通话链路（UID 2000）**：内置 `MosenHelperMain`（ADB Shell UID 2000 助手）与 `ShellCallAudio`，支持 `DIRECT` / `REDIRECT` 纯数字上下行 PCM 音频通道，无需开外放录音，避免声学啸叫。
 - **实时语音滤波与全双工打断**：`CallAudioController` 内置 180 Hz 一阶高通滤波 + 自适应噪声门限（Noise Gate），支持二进制 PCM 实时流式播报与全双工防误触打断（`call.interrupt`）。
 - **原生 `ROLE_DIALER / InCallService`**：接管系统拨号与通话状态机（`MosenInCallService`），支持双卡指定默认拨号槽位与自动接听策略。
-- **6 位配对码 & Liquid Glass 灵动表情**：开箱配对任意 Mosen 实例（官方云或自托管服务器），支持可选桌面启动器模式（`LauncherAlias`），把备用机变成常亮桌面电话分机。
+- **扫码二维码 + 6 位配对码 & Liquid Glass 灵动表情**：默认自动连接 Mosen 官方云端，下载打开即生成可扫码配对二维码与 6 位数字配对码，无需手动填服务器地址（自托管用户可在构建时通过 `-PMOSEN_PHONE_SERVER_URL` 覆盖，或长按左上角 `Mosen Phone` 标题自定义）；支持可选桌面启动器模式（`LauncherAlias`），把备用机变成常亮桌面电话分机。
 
 ### 从源码构建
 
@@ -24,10 +24,10 @@
 ```bash
 cd apps/android-phone
 
-# 调试包（默认 debug 签名，可在 App 内手动填写服务器地址）
+# 调试包（默认已内置官方云端地址，零配置直连）
 ./gradlew :app:assembleDebug
 
-# 正式 Release 包（可选注入默认服务器地址与签名密钥）
+# 正式 Release 包（自建服务器可通过 MOSEN_PHONE_SERVER_URL 覆盖）
 ./gradlew :app:assembleRelease \
   -PMOSEN_PHONE_SERVER_URL=https://app.hermespet.cc \
   -PMOSEN_PHONE_STORE_FILE=/path/to/release.jks \
@@ -54,7 +54,7 @@ cd apps/android-phone
 - **Rootless UID 2000 Digital Audio Pipeline**: Ships `MosenHelperMain` + `ShellCallAudio` (`DIRECT` / `REDIRECT` PCM streaming) to inject/capture call audio digitally without acoustic loopback.
 - **Realtime DSP & Full-Duplex Barge-In**: `CallAudioController` combines a 180 Hz 1-pole high-pass filter, adaptive noise gate, binary PCM playback, and `call.interrupt` barge-in handling.
 - **Native `ROLE_DIALER / InCallService`**: Clean Telecom integration (`MosenInCallService`) with dual-SIM default slot selection and configurable call policies.
-- **Liquid Glass Presence & Optional Launcher Mode**: Animated Mosen BoopFace presence with optional home-screen launcher alias (`LauncherAlias`) for dedicated desk phones.
+- **Zero-Config QR + 6-Digit Pairing & Liquid Glass Presence**: Connects to Mosen Cloud out of the box and immediately renders a scannable QR code plus a 6-digit pairing code (self-hosters can override via `-PMOSEN_PHONE_SERVER_URL` or long-pressing the `Mosen Phone` header). Includes optional home-screen launcher alias (`LauncherAlias`) for dedicated desk phones.
 
 ### Build from Source
 
@@ -65,7 +65,7 @@ cd apps/android-phone
 ./gradlew :app:assembleDebug
 ```
 
-Pass `-PMOSEN_PHONE_SERVER_URL=https://your-mosen-host.example` to pre-fill a default server URL at build time.
+Pass `-PMOSEN_PHONE_SERVER_URL=https://your-mosen-host.example` to override the default server URL at build time for self-hosted deployments.
 
 ## License
 

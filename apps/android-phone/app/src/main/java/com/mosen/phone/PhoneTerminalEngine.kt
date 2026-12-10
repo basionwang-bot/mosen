@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
 import android.telecom.TelecomManager
+import android.util.Base64
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.mosen.phone.shell.ShellCallAudio
@@ -66,6 +67,7 @@ data class TerminalUiState(
     val terminalName: String = "",
     val accountLabel: String? = null,
     val pairingCode: String? = null,
+    val pairingQrUrl: String? = null,
     val pairingBusy: Boolean = false,
     val pairingError: String? = null,
     val connected: Boolean = false,
@@ -104,6 +106,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
     )
     val state: StateFlow<TerminalUiState> = _state.asStateFlow()
 
+    private val virtualOverlay = VirtualDisplayOverlay(appContext)
     private var webSocket: WebSocket? = null
     private var heartbeatJob: Job? = null
     private var reconnectJob: Job? = null
@@ -160,9 +163,16 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
     }
 
     fun updateServerUrl(url: String) {
-        val normalized = TerminalPrefs.normalizeServerUrl(url)
-        prefs.serverUrl = normalized
-        _state.update { it.copy(serverUrl = normalized, pairingError = null) }
+        prefs.serverUrl = url
+        _state.update { it.copy(serverUrl = prefs.serverUrl, pairingError = null) }
+    }
+
+    fun ensurePairingActive() {
+        if (prefs.isPaired()) return
+        val current = _state.value
+        if (current.pairingCode == null && !current.pairingBusy) {
+            startPairing()
+        }
     }
 
     fun setLauncherModeEnabled(enabled: Boolean) {
@@ -171,14 +181,16 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
     }
 
     fun startPairing() {
-        val baseUrl = prefs.serverUrl.trim()
-        if (baseUrl.isEmpty()) {
-            _state.update { it.copy(pairingError = "请先填写 Mosen 服务器地址") }
-            return
-        }
+        val baseUrl = prefs.serverUrl.trim().ifEmpty { TerminalPrefs.DEFAULT_CLOUD_SERVER_URL }
         pairingJob?.cancel()
         pairingJob = scope.launch {
-            _state.update { it.copy(pairingBusy = true, pairingError = null) }
+            _state.update {
+                it.copy(
+                    serverUrl = baseUrl,
+                    pairingBusy = true,
+                    pairingError = null,
+                )
+            }
             try {
                 val telemetry = DeviceStatusCollector.collect(appContext)
                 val body = JSONObject()
@@ -203,10 +215,12 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 val pairingId = resJson.getString("pairingId")
                 val code = resJson.getString("code")
                 val pollToken = resJson.getString("pollToken")
+                val qrUrl = "$baseUrl/api/phone-terminal/pair?code=$code"
                 _state.update {
                     it.copy(
                         pairingBusy = false,
                         pairingCode = code,
+                        pairingQrUrl = qrUrl,
                         pairingError = null,
                     )
                 }
@@ -246,6 +260,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                                     terminalName = name,
                                     accountLabel = accountLabel,
                                     pairingCode = null,
+                                    pairingQrUrl = null,
                                     pairingError = null,
                                     lastNotice = "配对成功，正在建立在线通道…",
                                 )
@@ -259,6 +274,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                             _state.update {
                                 it.copy(
                                     pairingCode = null,
+                                    pairingQrUrl = null,
                                     pairingError = "配对码已过期，请点击刷新重新获取",
                                 )
                             }
@@ -283,6 +299,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
         heartbeatJob?.cancel()
         audio.stopPlayback()
         audio.stopCapture()
+        virtualOverlay.dismiss()
         webSocket?.close(1000, "unpaired")
         webSocket = null
         activeCallId = null
@@ -297,6 +314,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 connectionLabel = "未配对",
                 activeCall = null,
                 pairingCode = null,
+                pairingQrUrl = null,
                 lastNotice = "已解除设备绑定",
             )
         }
@@ -613,6 +631,115 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                     appendCaption("callee", text)
                 }
             }
+
+            "vdisplay.exec" -> {
+                val reqId = json.optString("reqId")
+                val action = json.optString("action")
+                val argsObj = json.optJSONObject("args")
+                if (reqId.isNotBlank() && action.isNotBlank()) {
+                    handleVirtualDisplayExec(reqId, action, argsObj)
+                }
+            }
+        }
+    }
+
+    fun openVirtualDisplayPreview() {
+        scope.launch {
+            if (!ShellHelperClient.isVirtualDisplayReady()) {
+                _state.update { it.copy(lastNotice = "请先激活 UID 2000 助手再使用后台虚拟屏") }
+                return@launch
+            }
+            val current = ShellHelperClient.state.value
+            val res = if (!current.virtualDisplayActive) {
+                ShellHelperClient.virtualDisplayAction(
+                    "launch_app",
+                    Bundle().apply { putString("packageName", "com.android.settings") },
+                )
+            } else {
+                ShellHelperClient.virtualDisplayAction("status")
+            }
+            if (res.getBoolean("ok", false)) {
+                val label = res.getString("appLabel")
+                    ?: res.getString("activeAppLabel")
+                    ?: "虚拟屏"
+                virtualOverlay.show(label)
+            } else {
+                val err = res.getString("error") ?: "无法启动虚拟屏"
+                _state.update { it.copy(lastNotice = err) }
+            }
+        }
+    }
+
+    fun closeVirtualDisplay() {
+        scope.launch {
+            ShellHelperClient.virtualDisplayAction("close")
+            virtualOverlay.dismiss()
+        }
+    }
+
+    private fun handleVirtualDisplayExec(reqId: String, action: String, argsObj: JSONObject?) {
+        scope.launch {
+            val bundle = Bundle()
+            if (argsObj != null) {
+                val floatKeys = setOf("x", "y", "x1", "y1", "x2", "y2")
+                val keys = argsObj.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    if (argsObj.isNull(key)) continue
+                    val value = argsObj.get(key)
+                    when {
+                        key in floatKeys && value is Number -> bundle.putFloat(key, value.toFloat())
+                        value is Boolean -> bundle.putBoolean(key, value)
+                        value is Int -> bundle.putInt(key, value)
+                        value is Long -> bundle.putInt(key, value.toInt())
+                        value is Number -> bundle.putFloat(key, value.toFloat())
+                        value is String -> bundle.putString(key, value)
+                    }
+                }
+            }
+
+            val result = ShellHelperClient.virtualDisplayAction(action, bundle)
+            val ok = result.getBoolean("ok", false)
+            val error = result.getString("error")?.takeIf { it.isNotBlank() }
+            val jpeg = result.getByteArray("jpeg")
+
+            if (ok) {
+                when (action) {
+                    "ensure", "launch_app" -> {
+                        val showOverlay = argsObj?.optBoolean("showOverlay", true) != false
+                        if (showOverlay) {
+                            val label = result.getString("appLabel")
+                                ?: result.getString("activeAppLabel")
+                                ?: "虚拟屏"
+                            virtualOverlay.show(label)
+                        }
+                    }
+                    "close", "takeover" -> {
+                        virtualOverlay.dismiss()
+                    }
+                }
+            }
+
+            val dataObj = JSONObject()
+            for (k in result.keySet()) {
+                if (k == "ok" || k == "error" || k == "jpeg") continue
+                @Suppress("DEPRECATION")
+                val v = result.get(k)
+                when (v) {
+                    is Boolean, is Int, is Long, is Double, is Float, is String -> dataObj.put(k, v)
+                }
+            }
+
+            val reply = JSONObject()
+                .put("type", "vdisplay.result")
+                .put("reqId", reqId)
+                .put("ok", ok)
+            if (error != null) reply.put("error", error)
+            if (dataObj.length() > 0) reply.put("data", dataObj)
+            if (jpeg != null && jpeg.isNotEmpty()) {
+                reply.put("jpegBase64", Base64.encodeToString(jpeg, Base64.NO_WRAP))
+            }
+            sendJson(reply)
         }
     }
 
@@ -644,6 +771,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 .put("batteryPct", t.batteryPct)
                 .put("isDefaultDialer", t.isDefaultDialer)
                 .put("launcherEnabled", t.isDefaultLauncher)
+                .put("virtualDisplayReady", ShellHelperClient.isVirtualDisplayReady())
                 .put("autoAnswerUnknown", prefs.autoAnswerUnknown)
                 .toString(),
         )
@@ -658,7 +786,8 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 .put("simSlots", telemetry.simSlotsJson())
                 .put("batteryPct", telemetry.batteryPct)
                 .put("isDefaultDialer", telemetry.isDefaultDialer)
-                .put("launcherEnabled", telemetry.isDefaultLauncher),
+                .put("launcherEnabled", telemetry.isDefaultLauncher)
+                .put("virtualDisplayReady", ShellHelperClient.isVirtualDisplayReady()),
         )
     }
 

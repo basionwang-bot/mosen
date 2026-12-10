@@ -58,7 +58,7 @@
 | **Linux 桌面端**         | `v0.10.3` · `x64 AppImage` + Ed25519 签名（`.sig`）                         | [**高速下载 `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3.AppImage) | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
 | **iOS（iPhone / iPad）** | `v1.1.0` · 原生 Liquid Glass · **CallKit** 语音来电 · 屏幕接管              | [**加入 TestFlight 公开测试 ↗**](https://testflight.apple.com/join/UXCFrh9j)                 | [**TestFlight 入口 ↗**](https://testflight.apple.com/join/UXCFrh9j)                       |
 | **Android 主客户端**     | `v1.1.0` · 原生客户端 · 移动极速审批 · 语音通话 · 折叠屏适配                | [**高速下载 `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk)             | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
-| **Android 电话终端**     | `v0.1.0` · 备用机插卡专用 · 免 Root UID 2000 纯数字通话节点（**本仓开源**） | [**高速下载 `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
+| **Android 电话终端**     | `v0.2.0` · 备用机插卡专用 · 扫码/6 位码免配置直连 · 免 Root UID 2000 纯数字通话与后台虚拟屏（**本仓开源**） | [**高速下载 `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
 | **Web 网页工作台**       | 免安装浏览器直连，与桌面和手机端毫秒级同步                                  | [**打开 app.hermespet.cc ↗**](https://app.hermespet.cc)                                      | [**官网与文档 ↗**](https://basion.wang/mosen/)                                            |
 
 ---

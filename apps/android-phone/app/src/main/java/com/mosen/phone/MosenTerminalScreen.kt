@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -15,13 +14,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +47,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -165,6 +166,13 @@ fun MosenTerminalScreen(
                 onOpenSystemSettings = onOpenSystemDialerSettings,
                 onOpenShellGuide = { showShellActivationDialog = true },
                 onRefreshShell = { engine.refreshTelemetry() },
+                onToggleVirtualDisplayPreview = {
+                    if (ui.shellState.virtualDisplayActive) {
+                        engine.closeVirtualDisplay()
+                    } else {
+                        engine.openVirtualDisplayPreview()
+                    }
+                },
                 onSelectDefaultSim = { slot -> engine.setDefaultSimSlot(slot) },
                 onUnpair = {
                     showSettings = false
@@ -228,8 +236,9 @@ private fun ShellActivationDialog(
                         if (shell.redirectSupported) add("REDIRECT")
                     }.joinToString(" / ")
                     Text(
-                        text = "UID 2000 内置助手已连接（PID ${shell.helperPid ?: "-"}），可用通道：$routes。\n\n" +
-                            "拨出或代接真实电话时，手机将保持完全静音，语音纯数字直通电话线并支持随时打断。",
+                        text = "UID 2000 内置助手已连接（PID ${shell.helperPid ?: "-"}），可用通道：$routes" +
+                            (if (shell.virtualDisplayReady) " · 后台虚拟屏已就绪" else "") +
+                            "。\n\n拨出或代接真实电话时手机保持完全静音，并支持在后台虚拟屏操控任意 App 而不打扰主屏使用。",
                         fontSize = 13.sp,
                         lineHeight = 19.sp,
                         color = InkPrimary,
@@ -724,12 +733,57 @@ private fun VoiceEqualizerBars(
 }
 
 @Composable
+private fun QrCodeBox(
+    payload: String,
+    modifier: Modifier = Modifier,
+) {
+    val matrix = remember(payload) {
+        runCatching { QrCodeEncoder.encode(payload) }.getOrNull()
+    } ?: return
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = Color.White,
+        modifier = modifier,
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+        ) {
+            val moduleCount = matrix.size
+            val cellSize = minOf(this.size.width, this.size.height) / moduleCount
+            val drawnSize = cellSize * moduleCount
+            val offsetX = (this.size.width - drawnSize) / 2f
+            val offsetY = (this.size.height - drawnSize) / 2f
+            // Slight overlap (0.5px) prevents hairline anti-aliasing gaps between adjacent dark modules.
+            val moduleSize = Size(cellSize + 0.5f, cellSize + 0.5f)
+            val ink = Color(0xFF0A0D14)
+            for (row in 0 until moduleCount) {
+                val top = offsetY + row * cellSize
+                for (col in 0 until moduleCount) {
+                    if (matrix.isDark(row, col)) {
+                        drawRect(
+                            color = ink,
+                            topLeft = Offset(offsetX + col * cellSize, top),
+                            size = moduleSize,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
 private fun PairingStage(
     ui: TerminalUiState,
     onUpdateServerUrl: (String) -> Unit,
     onRefreshCode: () -> Unit,
 ) {
-    var editingServer by remember { mutableStateOf(ui.serverUrl.isBlank()) }
+    val context = LocalContext.current
+    var showCustomServerDialog by remember { mutableStateOf(false) }
     var draftUrl by remember(ui.serverUrl) { mutableStateOf(ui.serverUrl) }
 
     Column(
@@ -737,50 +791,61 @@ private fun PairingStage(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 20.dp),
+            .padding(horizontal = 24.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Mosen Phone", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = InkPrimary)
-            TextButton(onClick = { editingServer = !editingServer }) {
-                Text(
-                    text = if (editingServer) "收起服务器" else "服务器地址",
-                    color = InkMuted,
-                    fontSize = 13.sp,
-                )
-            }
+            Text(
+                text = "Mosen Phone",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = InkPrimary,
+                modifier = Modifier.combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                    onLongClick = {
+                        draftUrl = ui.serverUrl
+                        showCustomServerDialog = true
+                    },
+                ),
+            )
         }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center,
         ) {
             MosenLivingAvatar(
                 mood = if (ui.pairingCode != null) "idle" else "offline",
                 rmsLevel = 0f,
-                size = 152.dp,
+                size = 96.dp,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = "连接你的 Mosen 账号",
-                fontSize = 22.sp,
+                text = "连接 Mosen 主 App",
+                fontSize = 21.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = InkPrimary,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = "打开主手机或电脑的 Mosen\n「设置 → 电话终端」，输入下方 6 位配对码",
-                fontSize = 14.sp,
+                text = "手机扫码，或在 Mosen「设置 → Bot的电话」输入 6 位配对码",
+                fontSize = 13.sp,
                 color = InkMuted,
                 textAlign = TextAlign.Center,
-                lineHeight = 20.sp,
+                lineHeight = 19.sp,
             )
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(18.dp))
 
             Surface(
                 shape = RoundedCornerShape(22.dp),
@@ -789,20 +854,70 @@ private fun PairingStage(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
-                    modifier = Modifier.padding(vertical = 24.dp, horizontal = 20.dp),
+                    modifier = Modifier.padding(vertical = 22.dp, horizontal = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    val formatted = ui.pairingCode?.let { code ->
-                        if (code.length == 6) "${code.substring(0, 3)} ${code.substring(3)}" else code
+                    val code = ui.pairingCode
+                    val qrUrl = ui.pairingQrUrl
+                    if (code != null && qrUrl != null) {
+                        QrCodeBox(
+                            payload = qrUrl,
+                            modifier = Modifier.size(184.dp),
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider(color = CardBorder.copy(alpha = 0.7f))
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = "或输入 6 位配对码",
+                            fontSize = 12.sp,
+                            color = InkMuted,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        val formatted = if (code.length == 6) {
+                            "${code.substring(0, 3)} ${code.substring(3)}"
+                        } else {
+                            code
+                        }
+                        Text(
+                            text = formatted,
+                            fontSize = 36.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            letterSpacing = 6.sp,
+                            color = InkPrimary,
+                            modifier = Modifier.clickable {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("Mosen Pairing Code", code))
+                                Toast.makeText(context, "已复制配对码", Toast.LENGTH_SHORT).show()
+                            },
+                        )
+                    } else if (ui.pairingBusy) {
+                        Spacer(Modifier.height(24.dp))
+                        CircularProgressIndicator(
+                            color = MosenBlueGlow,
+                            strokeWidth = 3.dp,
+                            modifier = Modifier.size(32.dp),
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = "正在生成配对二维码…",
+                            fontSize = 14.sp,
+                            color = InkMuted,
+                        )
+                        Spacer(Modifier.height(24.dp))
+                    } else {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = "— — —",
+                            fontSize = 36.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            letterSpacing = 6.sp,
+                            color = InkMuted,
+                        )
+                        Spacer(Modifier.height(12.dp))
                     }
-                    Text(
-                        text = formatted ?: if (ui.pairingBusy) "获取中…" else "— — —",
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        letterSpacing = 6.sp,
-                        color = InkPrimary,
-                    )
+
                     if (!ui.pairingError.isNullOrBlank()) {
                         Spacer(Modifier.height(10.dp))
                         Text(
@@ -814,38 +929,9 @@ private fun PairingStage(
                     }
                 }
             }
-
-            AnimatedVisibility(visible = editingServer, enter = fadeIn(), exit = fadeOut()) {
-                Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                    OutlinedTextField(
-                        value = draftUrl,
-                        onValueChange = { draftUrl = it },
-                        label = { Text("Mosen 服务器地址", color = InkMuted) },
-                        placeholder = { Text("https://...", color = InkMuted) },
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MosenBlueGlow,
-                            unfocusedBorderColor = CardBorder,
-                            focusedTextColor = InkPrimary,
-                            unfocusedTextColor = InkPrimary,
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = {
-                            onUpdateServerUrl(draftUrl)
-                            editingServer = false
-                            onRefreshCode()
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = MosenBlue, contentColor = InkPrimary),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text("保存并获取配对码", fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
         }
+
+        Spacer(Modifier.height(14.dp))
 
         OutlinedButton(
             onClick = onRefreshCode,
@@ -856,6 +942,66 @@ private fun PairingStage(
         ) {
             Text(if (ui.pairingBusy) "正在连接…" else "刷新配对码", color = InkPrimary)
         }
+    }
+
+    if (showCustomServerDialog) {
+        AlertDialog(
+            onDismissRequest = { showCustomServerDialog = false },
+            containerColor = CardSurface,
+            titleContentColor = InkPrimary,
+            textContentColor = InkMuted,
+            title = { Text("自定义服务器（自建用户）", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "默认已自动连接 Mosen 官方云端，仅自建服务器用户需要修改。",
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                    )
+                    OutlinedTextField(
+                        value = draftUrl,
+                        onValueChange = { draftUrl = it },
+                        placeholder = { Text(TerminalPrefs.DEFAULT_CLOUD_SERVER_URL, color = InkMuted) },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MosenBlueGlow,
+                            unfocusedBorderColor = CardBorder,
+                            focusedTextColor = InkPrimary,
+                            unfocusedTextColor = InkPrimary,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onUpdateServerUrl(draftUrl)
+                        showCustomServerDialog = false
+                        onRefreshCode()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MosenBlue, contentColor = InkPrimary),
+                ) {
+                    Text("保存", fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            onUpdateServerUrl("")
+                            showCustomServerDialog = false
+                            onRefreshCode()
+                        },
+                    ) {
+                        Text("恢复默认", color = InkMuted)
+                    }
+                    TextButton(onClick = { showCustomServerDialog = false }) {
+                        Text("取消", color = InkMuted)
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -981,13 +1127,14 @@ private fun StandbyTerminalStage(
                             .background(if (shell.callAudioReady) AccentOnline else AccentWarn),
                     )
                     Text(
-                        text = if (shell.callAudioReady) {
-                            "纯数字静音通话已就绪"
-                        } else {
-                            "静音数字通话未激活 · 点此启用 ›"
+                        text = when {
+                            shell.callAudioReady && shell.virtualDisplayReady -> "静音通话 · 后台虚拟屏已就绪"
+                            shell.callAudioReady -> "纯数字静音通话已就绪"
+                            shell.virtualDisplayReady -> "后台虚拟屏已就绪"
+                            else -> "免 Root 助手未激活 · 点此启用 ›"
                         },
                         fontSize = 12.sp,
-                        color = if (shell.callAudioReady) Color(0xFF86EFAC) else InkPrimary,
+                        color = if (shell.callAudioReady || shell.virtualDisplayReady) Color(0xFF86EFAC) else InkPrimary,
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -1405,6 +1552,7 @@ private fun TerminalSettingsStage(
     onOpenSystemSettings: () -> Unit,
     onOpenShellGuide: () -> Unit,
     onRefreshShell: () -> Unit,
+    onToggleVirtualDisplayPreview: () -> Unit,
     onSelectDefaultSim: (Int?) -> Unit,
     onUnpair: () -> Unit,
 ) {
@@ -1453,6 +1601,14 @@ private fun TerminalSettingsStage(
                         "已激活 (PID ${shell.helperPid ?: "-"})"
                     } else {
                         "未激活"
+                    },
+                )
+                InfoLine(
+                    "后台虚拟屏",
+                    when {
+                        !shell.virtualDisplayReady -> "未激活"
+                        shell.virtualDisplayActive -> "运行中 (${shell.virtualDisplayAppLabel ?: "Display #${shell.virtualDisplayId}"})"
+                        else -> "已就绪"
                     },
                 )
                 InfoLine("自动代接陌生来电", if (ui.autoAnswerUnknown) "已开启（在 Mosen 设置中控制）" else "已关闭")
@@ -1522,7 +1678,14 @@ private fun TerminalSettingsStage(
                     if (shell.callAudioReady) "查看" else "激活",
                     onOpenShellGuide,
                 )
-                SetupStepRow("重新检测通话通道状态", "刷新", onRefreshShell)
+                if (shell.virtualDisplayReady) {
+                    SetupStepRow(
+                        "后台虚拟屏预览小窗",
+                        if (shell.virtualDisplayActive) "关闭" else "打开预览",
+                        onToggleVirtualDisplayPreview,
+                    )
+                }
+                SetupStepRow("重新检测通道状态", "刷新", onRefreshShell)
                 SetupStepRow("电话与麦克风权限", "检查", onRequestPermissions)
                 SetupStepRow("默认电话应用（ROLE_DIALER）", "设置", onRequestDefaultDialer)
                 SetupStepRow("忽略电池优化（后台保活）", "设置", onRequestBatteryUnrestricted)

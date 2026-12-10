@@ -37,7 +37,10 @@ internal class ShellContext private constructor(base: Context) : ContextWrapper(
             val at = Class.forName("android.app.ActivityThread")
             val thread = at.getMethod("currentActivityThread").invoke(null) ?: newActivityThread(at)
             val system = at.getDeclaredMethod("getSystemContext").invoke(thread) as Context
-            val ctx = ShellContext(system)
+            val shellBase = runCatching {
+                system.createPackageContext(SHELL_PACKAGE, Context.CONTEXT_IGNORE_SECURITY)
+            }.getOrDefault(system)
+            val ctx = ShellContext(shellBase)
             val initialAppField = at.getDeclaredField("mInitialApplication").apply { isAccessible = true }
             if (initialAppField.get(thread) == null) {
                 runCatching {

@@ -18,6 +18,7 @@ internal class MosenShellService(
     private val allowedUid: Int,
 ) : IMosenShell.Stub() {
     private val callAudio = ShellCallAudio(context)
+    private val virtualDisplay = ShellVirtualDisplay(context)
 
     private fun enforceCaller() {
         val caller = Binder.getCallingUid()
@@ -96,13 +97,20 @@ internal class MosenShellService(
         }
     }
 
+    override fun virtualDisplayAction(action: String?, args: Bundle?): Bundle {
+        enforceCaller()
+        return virtualDisplay.handleAction(action?.trim().orEmpty(), args)
+    }
+
     override fun releaseAll() {
         enforceCaller()
         callAudio.stopAll()
+        virtualDisplay.releaseAll()
     }
 
     fun releaseAllInternal() {
         callAudio.stopAll()
+        virtualDisplay.releaseAll()
     }
 
     companion object {
