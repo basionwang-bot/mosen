@@ -16,8 +16,8 @@
   <a href="https://github.com/basionwang-bot/mosen/stargazers">
     <img src="https://img.shields.io/github/stars/basionwang-bot/mosen?label=Stars&color=F59E0B&style=flat-square" alt="GitHub Stars" />
   </a>
-  <a href="https://testflight.apple.com/join/UXCFrh9j">
-    <img src="https://img.shields.io/badge/iOS-TestFlight%20公开测试-111111?style=flat-square&logo=apple&logoColor=white" alt="iOS TestFlight" />
+  <a href="https://apps.apple.com/us/app/mosen/id6795076829">
+    <img src="https://img.shields.io/badge/iOS-美区%20App%20Store-111111?style=flat-square&logo=apple&logoColor=white" alt="iOS App Store (US)" />
   </a>
   <a href="./LICENSE">
     <img src="https://img.shields.io/badge/Open--Core%20Frameworks-Apache--2.0-22C55E?style=flat-square" alt="Apache 2.0" />
@@ -26,7 +26,7 @@
 
 🇨🇳 **简体中文** · 🇺🇸 [English](./README.en.md)
 
-### [下载全平台安装包（GitHub Releases）](https://github.com/basionwang-bot/mosen/releases/latest) · [国内高速下载（上海 COS）](https://basion.wang/mosen/download/) · [加入 iOS TestFlight](https://testflight.apple.com/join/UXCFrh9j) · [打开 Web 工作台](https://app.hermespet.cc)
+### [下载全平台安装包（GitHub Releases）](https://github.com/basionwang-bot/mosen/releases/latest) · [国内高速下载（上海 COS）](https://basion.wang/mosen/download/) · [iOS 美区 App Store](https://apps.apple.com/us/app/mosen/id6795076829) · [打开 Web 工作台](https://app.hermespet.cc)
 
 <sub>覆盖 macOS / Windows / Linux / iOS / Android + 独立安卓电话终端 · 如果 Mosen 对你有启发，欢迎点右上角 ⭐ <b>Star</b> 支持我们！</sub>
 
@@ -56,7 +56,7 @@
 | **macOS 桌面端**         | `v0.10.3` · Apple Silicon & Intel 通用包 · 菜单栏托盘、本机桥接与语音       | [**高速下载 `.dmg` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3-universal.dmg) | [**GitHub `.dmg` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            |
 | **Windows 桌面端**       | `v0.10.3` · `x64` 安装程序 · 本机工作区桥接与本地 CLI 调度                  | [**高速下载 `.exe` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-Setup-0.10.3.exe)     | [**GitHub `.exe` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            |
 | **Linux 桌面端**         | `v0.10.3` · `x64 AppImage` + Ed25519 签名（`.sig`）                         | [**高速下载 `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3.AppImage) | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
-| **iOS（iPhone / iPad）** | `v1.1.0` · 原生 Liquid Glass · **CallKit** 语音来电 · 屏幕接管              | [**加入 TestFlight 公开测试 ↗**](https://testflight.apple.com/join/UXCFrh9j)                 | [**TestFlight 入口 ↗**](https://testflight.apple.com/join/UXCFrh9j)                       |
+| **iOS（iPhone / iPad）** | `v1.1.0` · 美区 App Store 正式版 · 原生 Liquid Glass · **CallKit** 语音来电 · 屏幕接管 | [**美区 App Store 下载 ↗**](https://apps.apple.com/us/app/mosen/id6795076829)               | [**App Store (US) ↗**](https://apps.apple.com/us/app/mosen/id6795076829)                 |
 | **Android 主客户端**     | `v1.1.0` · 原生客户端 · 移动极速审批 · 语音通话 · 折叠屏适配                | [**高速下载 `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk)             | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
 | **Android 电话终端**     | `v0.2.0` · 备用机插卡专用 · 扫码/6 位码免配置直连 · 免 Root UID 2000 纯数字通话与后台虚拟屏（**本仓开源**） | [**高速下载 `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
 | **Web 网页工作台**       | 免安装浏览器直连，与桌面和手机端毫秒级同步                                  | [**打开 app.hermespet.cc ↗**](https://app.hermespet.cc)                                      | [**官网与文档 ↗**](https://basion.wang/mosen/)                                            |

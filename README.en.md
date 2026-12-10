@@ -16,8 +16,8 @@
   <a href="https://github.com/basionwang-bot/mosen/stargazers">
     <img src="https://img.shields.io/github/stars/basionwang-bot/mosen?label=Stars&color=F59E0B&style=flat-square" alt="GitHub Stars" />
   </a>
-  <a href="https://testflight.apple.com/join/UXCFrh9j">
-    <img src="https://img.shields.io/badge/iOS-TestFlight%20Beta-111111?style=flat-square&logo=apple&logoColor=white" alt="iOS TestFlight" />
+  <a href="https://apps.apple.com/us/app/mosen/id6795076829">
+    <img src="https://img.shields.io/badge/iOS-App%20Store%20(US)-111111?style=flat-square&logo=apple&logoColor=white" alt="iOS App Store (US)" />
   </a>
   <a href="./LICENSE">
     <img src="https://img.shields.io/badge/Open--Core%20Frameworks-Apache--2.0-22C55E?style=flat-square" alt="Apache 2.0" />
@@ -26,7 +26,7 @@
 
 🇨🇳 [简体中文](./README.md) · 🇺🇸 **English**
 
-### [Download All Platforms (GitHub Releases)](https://github.com/basionwang-bot/mosen/releases/latest) · [China High-Speed Mirror (COS)](https://basion.wang/mosen/download/) · [Join iOS TestFlight](https://testflight.apple.com/join/UXCFrh9j) · [Open Web Workspace](https://app.hermespet.cc)
+### [Download All Platforms (GitHub Releases)](https://github.com/basionwang-bot/mosen/releases/latest) · [China High-Speed Mirror (COS)](https://basion.wang/mosen/download/) · [iOS App Store (US)](https://apps.apple.com/us/app/mosen/id6795076829) · [Open Web Workspace](https://app.hermespet.cc)
 
 <sub>macOS · Windows · Linux · iOS · Android + Open-Source Android Call Terminal · If you find Mosen useful, please consider giving us a ⭐ <b>Star</b>!</sub>
 
@@ -56,7 +56,7 @@ Every Mosen partner has one continuous identity, a real computer, human-editable
 | **macOS Desktop**           | `v0.10.3` · Universal (`Apple Silicon` & `Intel`) · Tray, Host Bridge & Speech | [**GitHub `.dmg` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            | [**Fast Mirror `.dmg` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3-universal.dmg) |
 | **Windows Desktop**         | `v0.10.3` · `x64` Installer · Local Workspace Bridge & CLI Runner              | [**GitHub `.exe` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            | [**Fast Mirror `.exe` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-Setup-0.10.3.exe)     |
 | **Linux Desktop**           | `v0.10.3` · `x64 AppImage` + Ed25519 Signature (`.sig`)                        | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       | [**Fast Mirror `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.3.AppImage) |
-| **iOS (`iPhone` & `iPad`)** | `v1.1.0` · Native Liquid Glass · **CallKit** Calls · Live Screen Takeover      | [**Join TestFlight ↗**](https://testflight.apple.com/join/UXCFrh9j)                       | [**Join TestFlight ↗**](https://testflight.apple.com/join/UXCFrh9j)                             |
+| **iOS (`iPhone` & `iPad`)** | `v1.1.0` · US App Store · Native Liquid Glass · **CallKit** Calls · Live Screen Takeover | [**App Store (US) ↗**](https://apps.apple.com/us/app/mosen/id6795076829)                   | [**App Store (US) ↗**](https://apps.apple.com/us/app/mosen/id6795076829)                       |
 | **Android App**             | `v1.1.0` · Native Client · Push Approvals · Voice Calls · Foldables            | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       | [**Fast Mirror `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk)             |
 | **Android Phone Terminal**  | `v0.2.0` · Spare SIM Phone · Zero-Config QR/6-Digit Pairing · Rootless UID 2000 Audio & Virtual Display (**Open-Source**) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) | [**Fast Mirror `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) |
 | **Web Workspace**           | Zero-install browser workspace synced in real time across devices              | [**Open app.hermespet.cc ↗**](https://app.hermespet.cc)                                   | [**Official Site ↗**](https://basion.wang/mosen/)                                               |
