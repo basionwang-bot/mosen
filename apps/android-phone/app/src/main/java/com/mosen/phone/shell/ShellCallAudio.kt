@@ -24,6 +24,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
+import com.mosen.phone.setup.DeviceProfile
 import java.io.FileDescriptor
 import java.lang.reflect.InvocationTargetException
 import kotlin.math.abs
@@ -291,9 +292,13 @@ internal class ShellCallAudio(private val context: Context) {
         private val descriptors = arrayOf(checkUp, checkDown)
         val death = IBinder.DeathRecipient { finish(this, "Call audio owner died.") }
 
+        private val skipHandsetMicMute: Boolean =
+            DeviceProfile.family(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT).callMuteSilencesInjectedUplink
+
         fun route(): String = routeSummary(record, track)
 
         fun requireCallMicrophoneMute() {
+            if (skipHandsetMicMute) return
             check(manager.isMicrophoneMute) { "Telecom has not muted the handset microphone." }
         }
 
@@ -364,7 +369,9 @@ internal class ShellCallAudio(private val context: Context) {
                             if (closed) return@Thread
                             if (now - checkedAt >= DEVICE_CHECK_MS) {
                                 check(inPstnCall()) { "Cellular audio mode ended." }
-                                check(manager.isMicrophoneMute) { "Handset microphone was unmuted." }
+                                if (!skipHandsetMicMute) {
+                                    check(manager.isMicrophoneMute) { "Handset microphone was unmuted." }
+                                }
                                 updateRoutes()
                                 checkPlaybackHealth(now)
                                 checkedAt = now

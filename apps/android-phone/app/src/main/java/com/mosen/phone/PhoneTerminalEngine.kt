@@ -13,6 +13,18 @@ import android.telecom.TelecomManager
 import android.util.Base64
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.mosen.phone.face.FaceSurfaceTheme
+import com.mosen.phone.face.LauncherGridMode
+import com.mosen.phone.voice.MosenRealtimeDictation
+import com.mosen.phone.voice.VoiceDictationState
+import com.mosen.phone.setup.AccessibilityControlState
+import com.mosen.phone.setup.AccessibilityScreenDriver
+import com.mosen.phone.setup.AssistedSetupCoordinator
+import com.mosen.phone.setup.BuiltinShellController
+import com.mosen.phone.setup.DeviceProfile
+import com.mosen.phone.setup.GuidedAssistState
+import com.mosen.phone.setup.MosenSetupAccessibilityService
+import com.mosen.phone.setup.WirelessShellState
 import com.mosen.phone.shell.ShellCallAudio
 import com.mosen.phone.shell.ShellHelperClient
 import com.mosen.phone.shell.ShellHelperState
@@ -60,6 +72,44 @@ data class ActiveCallUi(
     val aiSpeaking: Boolean = false,
 )
 
+data class BotActivityRecord(
+    val id: String,
+    val kind: String, // "call" | "app" | "command" | "system"
+    val title: String,
+    val detail: String,
+    val timestampMs: Long = System.currentTimeMillis(),
+)
+
+data class PhoneBotItem(
+    val id: String,
+    val name: String,
+    val rawColor: String,
+    val isMain: Boolean = false,
+    val pinned: Boolean = false,
+    val status: String = "idle",
+    val taskSummary: String = "",
+    val preview: String = "",
+    val updatedAt: String = "",
+) {
+    val isBusy: Boolean
+        get() = status.lowercase() in setOf(
+            "queued",
+            "waiting",
+            "thinking",
+            "running",
+            "starting",
+            "streaming",
+            "tool",
+            "working",
+            "executing",
+            "waiting_approval",
+            "waiting_input",
+            "ringing",
+            "listening",
+            "speaking",
+        )
+}
+
 data class TerminalUiState(
     val serverUrl: String = "",
     val paired: Boolean = false,
@@ -77,9 +127,126 @@ data class TerminalUiState(
     val launcherAliasEnabled: Boolean = false,
     val telemetry: DeviceTelemetry? = null,
     val shellState: ShellHelperState = ShellHelperState(),
+    val accessibilityControl: AccessibilityControlState = AccessibilityControlState(),
+    val wirelessState: WirelessShellState = WirelessShellState(),
+    val assistState: GuidedAssistState = GuidedAssistState(),
+    val accessibilityEnabled: Boolean = false,
+    val wifiConnected: Boolean = false,
+    val recentActivities: List<BotActivityRecord> = emptyList(),
     val activeCall: ActiveCallUi? = null,
     val rmsLevel: Float = 0f,
     val lastNotice: String? = null,
+    val faceTheme: FaceSurfaceTheme = FaceSurfaceTheme.OBSIDIAN,
+    val gridMode: LauncherGridMode = LauncherGridMode.AUTO,
+    val focusedBotId: String? = null,
+    val pinnedBotIds: List<String> = emptyList(),
+    val bots: List<PhoneBotItem> = listOf(defaultMainMosenBot()),
+    val botsSyncedFromServer: Boolean = false,
+    val demoSquadActive: Boolean = false,
+    val dispatchBusy: Boolean = false,
+    val lastDispatchMessage: String? = null,
+    val pendingVoiceText: String? = null,
+    val onboardingDismissed: Boolean = false,
+    val voiceState: VoiceDictationState = VoiceDictationState(),
+)
+
+fun defaultMainMosenBot(
+    status: String = "idle",
+    taskSummary: String = "",
+): PhoneBotItem = PhoneBotItem(
+    id = "mosen_main",
+    name = "Mosen",
+    rawColor = "#0D6EFD",
+    isMain = true,
+    pinned = true,
+    status = status,
+    taskSummary = taskSummary,
+    preview = "随时待命",
+)
+
+/**
+ * Interactive multi-bot showcase squad strictly synchronized to the 12 current mobile picker
+ * shapes (`MOSEN_LOOK_SHAPES`: circle, squircle, mochi, stone, platform, cat, clover, star,
+ * bot, spark, sun, biscuit — zero retired shapes).
+ */
+fun buildDemoBotSquad(): List<PhoneBotItem> = listOf(
+    PhoneBotItem(
+        id = "demo_mosen",
+        name = "Mosen",
+        rawColor = "#0D6EFD",
+        isMain = true,
+        pinned = true,
+        status = "tool",
+        taskSummary = "美团 · 后台比价买瑞幸",
+        preview = "正在筛选最近门店",
+    ),
+    PhoneBotItem(
+        id = "demo_cat",
+        name = "小橘",
+        rawColor = "#F28A2E::shape_2009", // cat
+        pinned = true,
+        status = "thinking",
+        taskSummary = "整理今日日程与待办",
+        preview = "下午 3 点有产品评审",
+    ),
+    PhoneBotItem(
+        id = "demo_stone",
+        name = "石头秘书",
+        rawColor = "#22A6A1::shape_2006", // stone
+        pinned = true,
+        status = "streaming",
+        taskSummary = "汇总微信与邮件摘要",
+        preview = "已读 14 条未读消息",
+    ),
+    PhoneBotItem(
+        id = "demo_star",
+        name = "星探",
+        rawColor = "#8A5CD6::shape_2011", // star
+        pinned = true,
+        status = "waiting_approval",
+        taskSummary = "等待确认预订机票",
+        preview = "明早 08:30 虹桥直飞",
+    ),
+    PhoneBotItem(
+        id = "demo_clover",
+        name = "小绿",
+        rawColor = "#3FAE5A::shape_2010", // clover
+        status = "thinking",
+        taskSummary = "监控快递物流动态",
+        preview = "顺丰已到达上海转运中心",
+    ),
+    PhoneBotItem(
+        id = "demo_spark",
+        name = "灵感火花",
+        rawColor = "#E5609B::shape_2013", // spark
+        status = "delighted",
+        taskSummary = "文案初稿已完成",
+        preview = "写了 3 版产品发布会标题",
+    ),
+    PhoneBotItem(
+        id = "demo_bot",
+        name = "代码匠",
+        rawColor = "#2F6BD8::shape_2012", // bot
+        status = "tool",
+        taskSummary = "跑完 CI 并检查 PR",
+        preview = "全部单测已通过",
+    ),
+    PhoneBotItem(
+        id = "demo_sun",
+        name = "早安闹铃",
+        rawColor = "#F2B634::shape_2014", // sun
+        status = "idle",
+        taskSummary = "",
+        preview = "明早天气晴 18°C",
+    ),
+    PhoneBotItem(
+        id = "demo_biscuit",
+        name = "饼干",
+        rawColor = "#E5483D::shape_2015", // biscuit
+        status = "idle",
+        taskSummary = "",
+        preview = "随时叫我干活",
+    ),
 )
 
 class PhoneTerminalEngine private constructor(private val appContext: Context) {
@@ -100,26 +267,74 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
             accountLabel = prefs.accountLabel,
             autoAnswerUnknown = prefs.autoAnswerUnknown,
             defaultSimSlot = prefs.defaultSimSlot,
-            launcherAliasEnabled = prefs.isLauncherAliasEnabled(),
-            telemetry = DeviceStatusCollector.collect(appContext),
+            launcherAliasEnabled = false,
+            telemetry = null,
+            faceTheme = prefs.faceTheme,
+            gridMode = prefs.gridMode,
+            focusedBotId = prefs.focusedBotId,
+            pinnedBotIds = prefs.pinnedBotIds,
+            onboardingDismissed = prefs.onboardingDismissed,
         ),
     )
     val state: StateFlow<TerminalUiState> = _state.asStateFlow()
 
+    val wirelessController: BuiltinShellController = BuiltinShellController.get(appContext)
     private val virtualOverlay = VirtualDisplayOverlay(appContext)
+    private val voiceDictation = MosenRealtimeDictation(
+        appContext = appContext,
+        http = http,
+        serverUrlProvider = { prefs.serverUrl },
+        deviceTokenProvider = { prefs.deviceToken },
+    )
+    @Volatile private var activeVoiceSession: MosenRealtimeDictation.Session? = null
     private var webSocket: WebSocket? = null
     private var heartbeatJob: Job? = null
     private var reconnectJob: Job? = null
     private var pairingJob: Job? = null
     private var digitalSetupJob: Job? = null
+    private var telemetryJob: Job? = null
+    private var botsPollJob: Job? = null
+    @Volatile private var foregroundActive = false
     private var reconnectAttempt = 0
 
     init {
         scope.launch {
             ShellHelperClient.state.collect { helperState ->
                 _state.update { it.copy(shellState = helperState) }
+                if (helperState.connected) {
+                    refreshTelemetry()
+                }
             }
         }
+        scope.launch {
+            wirelessController.state.collect { ws ->
+                _state.update { it.copy(wirelessState = ws) }
+            }
+        }
+        scope.launch {
+            AssistedSetupCoordinator.state.collect { assist ->
+                _state.update { it.copy(assistState = assist) }
+            }
+        }
+        scope.launch {
+            MosenSetupAccessibilityService.instance.collect { svc ->
+                AccessibilityScreenDriver.syncServiceAvailability()
+                _state.update {
+                    it.copy(
+                        accessibilityEnabled = svc != null || MosenSetupAccessibilityService.isEnabledInSettings(appContext),
+                    )
+                }
+                if (webSocket != null && _state.value.connected) {
+                    sendHeartbeat()
+                }
+            }
+        }
+        scope.launch {
+            AccessibilityScreenDriver.state.collect { a11yCtrl ->
+                _state.update { it.copy(accessibilityControl = a11yCtrl) }
+            }
+        }
+        refreshTelemetry()
     }
     @Volatile private var connecting = false
     @Volatile private var pendingIncomingNumber: String? = null
@@ -146,19 +361,392 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
         },
     )
 
+    /** Asynchronously refreshes device telemetry and helper status off the Main UI thread (zero Binder jank). */
     fun refreshTelemetry() {
-        val telemetry = DeviceStatusCollector.collect(appContext)
-        val helper = ShellHelperClient.refreshProbe()
-        _state.update {
-            it.copy(
-                telemetry = telemetry,
-                shellState = helper,
-                launcherAliasEnabled = prefs.isLauncherAliasEnabled(),
-                terminalName = prefs.terminalName,
+        telemetryJob?.cancel()
+        telemetryJob = scope.launch {
+            val telemetry = DeviceStatusCollector.collect(appContext)
+            val helper = ShellHelperClient.refreshProbe()
+            val launcherOn = prefs.isLauncherAliasEnabled()
+            val a11yOn = MosenSetupAccessibilityService.isEnabledInSettings(appContext)
+            val wifiOn = wirelessController.isWifiConnected()
+            _state.update {
+                it.copy(
+                    telemetry = telemetry,
+                    shellState = helper,
+                    launcherAliasEnabled = launcherOn,
+                    accessibilityEnabled = a11yOn,
+                    wifiConnected = wifiOn,
+                    terminalName = prefs.terminalName,
+                )
+            }
+            if (webSocket != null && _state.value.connected) {
+                sendHeartbeat(telemetry)
+            }
+        }
+    }
+
+    fun setFaceTheme(theme: FaceSurfaceTheme) {
+        prefs.faceTheme = theme
+        _state.update { it.copy(faceTheme = theme) }
+    }
+
+    fun cycleFaceTheme() {
+        setFaceTheme(_state.value.faceTheme.next())
+    }
+
+    fun setGridMode(mode: LauncherGridMode) {
+        prefs.gridMode = mode
+        _state.update { it.copy(gridMode = mode) }
+    }
+
+    fun setFocusedBot(botId: String?) {
+        prefs.focusedBotId = botId
+        _state.update { it.copy(focusedBotId = botId) }
+    }
+
+    fun togglePinBot(botId: String) {
+        val current = _state.value.pinnedBotIds.toMutableList()
+        if (current.contains(botId)) {
+            current.remove(botId)
+        } else {
+            current.add(0, botId)
+        }
+        val next = current.take(9)
+        prefs.pinnedBotIds = next
+        _state.update { it.copy(pinnedBotIds = next) }
+    }
+
+    fun setDemoSquadActive(active: Boolean) {
+        _state.update { current ->
+            current.copy(
+                demoSquadActive = active,
+                bots = if (active) {
+                    buildDemoBotSquad()
+                } else if (current.botsSyncedFromServer) {
+                    current.bots
+                } else {
+                    listOf(defaultMainMosenBot())
+                },
             )
         }
-        if (webSocket != null && _state.value.connected) {
-            sendHeartbeat(telemetry)
+        if (!active && prefs.isPaired()) {
+            refreshBotsNow()
+        }
+    }
+
+    fun deliverVoiceTranscript(text: String) {
+        val cleaned = text.trim()
+        if (cleaned.isNotEmpty()) {
+            _state.update { it.copy(pendingVoiceText = cleaned) }
+        }
+    }
+
+    fun consumeVoiceTranscript() {
+        _state.update { it.copy(pendingVoiceText = null) }
+    }
+
+    fun markOnboardingDismissed(dismissed: Boolean) {
+        prefs.onboardingDismissed = dismissed
+        _state.update { it.copy(onboardingDismissed = dismissed) }
+    }
+
+    fun setForegroundActive(active: Boolean) {
+        foregroundActive = active
+        if (active && prefs.isPaired()) {
+            startBotsPolling()
+            voiceDictation.prefetchTicket()
+        } else if (!active) {
+            botsPollJob?.cancel()
+            botsPollJob = null
+        }
+    }
+
+    fun hasRecordAudioPermission(): Boolean = voiceDictation.hasRecordPermission()
+
+    fun startVoiceHold() {
+        activeVoiceSession?.cancel()
+        activeVoiceSession = null
+        _state.update {
+            it.copy(
+                voiceState = VoiceDictationState(active = true),
+            )
+        }
+        val session = voiceDictation.startSession(
+            onInterim = { text ->
+                _state.update { it.copy(voiceState = it.voiceState.copy(interimText = text, error = null)) }
+            },
+            onLevel = { lvl ->
+                _state.update { it.copy(voiceState = it.voiceState.copy(level = lvl)) }
+            },
+            onError = { err ->
+                _state.update {
+                    it.copy(
+                        voiceState = it.voiceState.copy(error = err, level = 0f),
+                        lastNotice = err,
+                    )
+                }
+            },
+        )
+        if (session == null) {
+            _state.update { it.copy(voiceState = it.voiceState.copy(active = false)) }
+        } else {
+            activeVoiceSession = session
+        }
+    }
+
+    fun setVoiceHoldCancelling(cancelling: Boolean) {
+        _state.update { current ->
+            if (!current.voiceState.active || current.voiceState.cancelling == cancelling) {
+                current
+            } else {
+                current.copy(voiceState = current.voiceState.copy(cancelling = cancelling))
+            }
+        }
+    }
+
+    fun finishVoiceHold(
+        targetBotId: String?,
+        cancel: Boolean,
+        autoDispatch: Boolean = true,
+    ) {
+        val session = activeVoiceSession
+        activeVoiceSession = null
+        if (session == null) {
+            _state.update { it.copy(voiceState = VoiceDictationState()) }
+            return
+        }
+        if (cancel) {
+            session.cancel()
+            _state.update { it.copy(voiceState = VoiceDictationState()) }
+            return
+        }
+        _state.update { it.copy(voiceState = it.voiceState.copy(committing = true, level = 0f)) }
+        scope.launch {
+            val finalText = session.commit().trim()
+            _state.update { it.copy(voiceState = VoiceDictationState()) }
+            if (finalText.isNotEmpty()) {
+                if (autoDispatch) {
+                    dispatchBotCommand(targetBotId, finalText)
+                } else {
+                    deliverVoiceTranscript(finalText)
+                }
+            }
+        }
+    }
+
+    private fun startBotsPolling() {
+        if (botsPollJob?.isActive == true) return
+        botsPollJob = scope.launch {
+            while (isActive && foregroundActive && prefs.isPaired()) {
+                if (!_state.value.demoSquadActive) {
+                    fetchBotsFromServerOnce()
+                }
+                val anyBusy = _state.value.bots.any { it.isBusy } || _state.value.shellState.virtualDisplayActive
+                delay(if (anyBusy) 2_500L else 10_000L)
+            }
+        }
+    }
+
+    fun refreshBotsNow() {
+        if (!prefs.isPaired() || _state.value.demoSquadActive) return
+        scope.launch { fetchBotsFromServerOnce() }
+    }
+
+    private fun fetchBotsFromServerOnce() {
+        val token = prefs.deviceToken ?: return
+        val baseUrl = prefs.serverUrl.trimEnd('/')
+        if (baseUrl.isEmpty()) return
+        try {
+            val req = Request.Builder()
+                .url("$baseUrl/api/phone-terminal/bots")
+                .header("Authorization", "Bearer $token")
+                .get()
+                .build()
+            http.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return
+                val body = resp.body?.string() ?: return
+                val json = JSONObject(body)
+                val arr = json.optJSONArray("bots") ?: return
+                val parsed = buildList {
+                    for (i in 0 until arr.length()) {
+                        val item = arr.optJSONObject(i) ?: continue
+                        add(
+                            PhoneBotItem(
+                                id = item.optString("id"),
+                                name = item.optString("name").ifBlank { "Mosen" },
+                                rawColor = item.optString("color").ifBlank { "#0D6EFD" },
+                                isMain = item.optBoolean("isMain", i == 0),
+                                pinned = item.optBoolean("pinned", false),
+                                status = item.optString("status", "idle"),
+                                taskSummary = item.optString("taskSummary", ""),
+                                preview = item.optString("preview", ""),
+                                updatedAt = item.optString("updatedAt", ""),
+                            ),
+                        )
+                    }
+                }
+                if (parsed.isNotEmpty() && !_state.value.demoSquadActive) {
+                    _state.update { it.copy(bots = parsed, botsSyncedFromServer = true) }
+                }
+            }
+        } catch (t: Throwable) {
+            Log.d(TAG, "Bot roster sync skipped: ${t.message}")
+        }
+    }
+
+    /**
+     * Dispatches a quick text/voice instruction directly from Mosen Phone to the chosen Bot.
+     * Immediately animates the target Bot into thinking state and triggers fast live polling.
+     */
+    fun dispatchBotCommand(botId: String?, rawText: String, onDone: ((Boolean, String) -> Unit)? = null) {
+        val text = rawText.trim()
+        if (text.isEmpty()) return
+
+        // Optimistic immediate face reaction (<16ms!)
+        val targetBot = _state.value.bots.firstOrNull { it.id == botId }
+            ?: _state.value.bots.firstOrNull()
+            ?: defaultMainMosenBot()
+
+        _state.update { current ->
+            val updatedBots = current.bots.map { b ->
+                if (b.id == targetBot.id) {
+                    b.copy(status = "thinking", taskSummary = text)
+                } else {
+                    b
+                }
+            }
+            current.copy(
+                bots = updatedBots,
+                dispatchBusy = true,
+                lastDispatchMessage = "已派给 ${targetBot.name}：$text",
+            )
+        }
+        recordActivity("command", "派发给 ${targetBot.name}", text)
+
+        if (_state.value.demoSquadActive) {
+            scope.launch {
+                delay(450L)
+                _state.update { it.copy(dispatchBusy = false) }
+                onDone?.invoke(true, "已派给 ${targetBot.name}（预览模式）")
+            }
+            return
+        }
+
+        val token = prefs.deviceToken
+        if (token.isNullOrBlank()) {
+            _state.update {
+                it.copy(
+                    dispatchBusy = false,
+                    lastNotice = "请先配对 Mosen 账号后再下达任务",
+                )
+            }
+            onDone?.invoke(false, "尚未配对账号")
+            return
+        }
+
+        scope.launch {
+            val baseUrl = prefs.serverUrl.trimEnd('/')
+            val payload = JSONObject()
+                .put("text", text)
+                .put("clientNonce", "phone_${System.currentTimeMillis()}")
+            if (botId != null && !botId.startsWith("demo_") && botId != "mosen_main") {
+                payload.put("botId", botId)
+            }
+            try {
+                val req = Request.Builder()
+                    .url("$baseUrl/api/phone-terminal/dispatch")
+                    .header("Authorization", "Bearer $token")
+                    .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
+                    .build()
+                http.newCall(req).execute().use { resp ->
+                    val bodyStr = resp.body?.string().orEmpty()
+                    if (resp.isSuccessful) {
+                        val json = runCatching { JSONObject(bodyStr) }.getOrNull()
+                        val resolvedName = json?.optString("botName")?.takeIf { it.isNotBlank() } ?: targetBot.name
+                        _state.update {
+                            it.copy(
+                                dispatchBusy = false,
+                                lastDispatchMessage = "已派发给 $resolvedName",
+                            )
+                        }
+                        onDone?.invoke(true, "已派发给 $resolvedName")
+                        delay(600L)
+                        fetchBotsFromServerOnce()
+                    } else {
+                        val errMsg = when (resp.code) {
+                            404 -> "云端接口尚未更新，升级服务端后即可自动同步执行"
+                            401 -> "设备授权已失效，请重新配对"
+                            else -> runCatching { JSONObject(bodyStr).optString("error") }
+                                .getOrNull()
+                                ?.takeIf { it.isNotBlank() }
+                                ?: "派发失败（HTTP ${resp.code}）"
+                        }
+                        _state.update {
+                            it.copy(
+                                dispatchBusy = false,
+                                lastNotice = errMsg,
+                                bots = it.bots.map { b ->
+                                    if (b.id == targetBot.id) b.copy(status = "idle", taskSummary = "") else b
+                                },
+                            )
+                        }
+                        onDone?.invoke(false, errMsg)
+                    }
+                }
+            } catch (t: Throwable) {
+                val msg = "网络异常：${t.message ?: "请检查网络"}"
+                _state.update { it.copy(dispatchBusy = false, lastNotice = msg) }
+                onDone?.invoke(false, msg)
+            }
+        }
+    }
+
+    fun recordActivity(kind: String, title: String, detail: String) {
+        val item = BotActivityRecord(
+            id = "${System.currentTimeMillis()}-${kind}",
+            kind = kind,
+            title = title,
+            detail = detail,
+        )
+        _state.update { current ->
+            current.copy(recentActivities = (listOf(item) + current.recentActivities).take(30))
+        }
+    }
+
+    fun launchAppInVirtualDisplay(packageName: String, label: String) {
+        scope.launch {
+            if (!ShellHelperClient.isVirtualDisplayReady()) {
+                _state.update { it.copy(lastNotice = "请先完成引导激活，再在后台虚拟屏打开应用") }
+                return@launch
+            }
+            if (prefs.isPaired()) {
+                PhoneTerminalService.start(appContext, "后台正在操作：$label", activeWork = true)
+            }
+            val res = ShellHelperClient.virtualDisplayAction(
+                "launch_app",
+                Bundle().apply {
+                    putString("packageName", packageName)
+                    putString("appName", label)
+                },
+            )
+            if (res.getBoolean("ok", false)) {
+                val resolvedLabel = res.getString("appLabel")?.takeIf { it.isNotBlank() } ?: label
+                virtualOverlay.show(resolvedLabel)
+                recordActivity("app", "后台打开 $resolvedLabel", "在独立虚拟屏中运行，不打扰主屏")
+            } else {
+                _state.update { it.copy(lastNotice = res.getString("error") ?: "无法在虚拟屏打开 $label") }
+            }
+        }
+    }
+
+    fun takeoverVirtualDisplay() {
+        scope.launch {
+            ShellHelperClient.virtualDisplayAction("takeover")
+            virtualOverlay.dismiss()
+            if (prefs.isPaired()) {
+                PhoneTerminalService.start(appContext, "Mosen 手机在线待命", activeWork = false)
+            }
         }
     }
 
@@ -226,7 +814,6 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 }
 
                 while (isActive) {
-                    delay(2_500)
                     val pollBody = JSONObject()
                         .put("pairingId", pairingId)
                         .put("pollToken", pollToken)
@@ -241,7 +828,11 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                             if (!res.isSuccessful) return@use null
                             JSONObject(res.body?.string().orEmpty())
                         }
-                    }.getOrNull() ?: continue
+                    }.getOrNull()
+                    if (pollJson == null) {
+                        delay(2_500)
+                        continue
+                    }
 
                     when (pollJson.optString("status")) {
                         "paired" -> {
@@ -280,6 +871,8 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                             }
                             return@launch
                         }
+
+                        else -> delay(300)
                     }
                 }
             } catch (err: Throwable) {
@@ -480,10 +1073,12 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
             "call.answer" -> {
                 val callId = json.optString("callId")
                 val number = pendingIncomingNumber ?: "未知号码"
+                val goal = json.optString("goal", "").ifBlank { "自动代接来电" }
                 pendingIncomingNumber = null
                 activeCallId = callId
                 activeCallMode = "live"
-                activeCallStartMs = System.currentTimeMillis()
+                activeCallStartMs = 0L
+                wakeScreenAndShowUi()
                 _state.update {
                     it.copy(
                         activeCall = ActiveCallUi(
@@ -491,12 +1086,12 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                             phoneNumber = number,
                             direction = "inbound",
                             mode = "live",
-                            goal = "自动代接来电",
+                            goal = goal,
                             state = "ringing",
                         ),
                     )
                 }
-                PhoneTerminalService.start(appContext, "正在代接来电：$number", inCall = true)
+                PhoneTerminalService.start(appContext, "正在接听来电：$number", inCall = true)
                 MosenInCallService.instance?.answerCurrentCall()
             }
 
@@ -674,8 +1269,14 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
         scope.launch {
             ShellHelperClient.virtualDisplayAction("close")
             virtualOverlay.dismiss()
+            if (prefs.isPaired()) {
+                PhoneTerminalService.start(appContext, "Mosen 手机在线待命", activeWork = false)
+            }
         }
     }
+
+    private fun isScreenControlReady(): Boolean =
+        ShellHelperClient.isVirtualDisplayReady() || AccessibilityScreenDriver.isReady()
 
     private fun handleVirtualDisplayExec(reqId: String, action: String, argsObj: JSONObject?) {
         scope.launch {
@@ -698,24 +1299,59 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 }
             }
 
-            val result = ShellHelperClient.virtualDisplayAction(action, bundle)
+            // Dual-engine auto-routing:
+            // 1. Prefer UID 2000 background virtual display (main screen untouched) when active.
+            // 2. Seamlessly fall back to pure-Accessibility main-screen driver (zero Wireless Debugging needed!).
+            val useVirtualDisplay = ShellHelperClient.isVirtualDisplayReady()
+            val result = when {
+                useVirtualDisplay -> ShellHelperClient.virtualDisplayAction(action, bundle).apply {
+                    if (!containsKey("controlMode")) putString("controlMode", "virtual_display")
+                }
+                AccessibilityScreenDriver.isReady() || action == "list_apps" ->
+                    AccessibilityScreenDriver.handleAction(appContext, action, bundle)
+                else -> Bundle().apply {
+                    putBoolean("ok", false)
+                    putString(
+                        "error",
+                        "手机操作引擎尚未就绪：打开「Mosen 引导协助（无障碍）」即可免无线调试直接操作主屏，或激活无线底座启用后台虚拟屏。",
+                    )
+                }
+            }
             val ok = result.getBoolean("ok", false)
             val error = result.getString("error")?.takeIf { it.isNotBlank() }
             val jpeg = result.getByteArray("jpeg")
+            val isAccessibilityMode = result.getString("controlMode") == AccessibilityScreenDriver.CONTROL_MODE
 
             if (ok) {
                 when (action) {
-                    "ensure", "launch_app" -> {
-                        val showOverlay = argsObj?.optBoolean("showOverlay", true) != false
+                    "ensure", "launch_app", "take_user_app" -> {
+                        val showOverlay = !isAccessibilityMode && argsObj?.optBoolean("showOverlay", true) != false
+                        val label = result.getString("appLabel")
+                            ?: result.getString("activeAppLabel")
+                            ?: if (isAccessibilityMode) "主屏应用" else "虚拟屏"
+                        if (prefs.isPaired()) {
+                            val statusPrefix = if (isAccessibilityMode) "正在操作：" else "后台正在操作："
+                            PhoneTerminalService.start(appContext, "$statusPrefix$label", activeWork = true)
+                        }
+                        if (action == "launch_app" || action == "take_user_app") {
+                            val detail = if (isAccessibilityMode) {
+                                "Mosen 正在通过无障碍模式直接操作主屏"
+                            } else {
+                                "Mosen 正在后台虚拟屏执行任务"
+                            }
+                            recordActivity("app", "操作 $label", detail)
+                        }
                         if (showOverlay) {
-                            val label = result.getString("appLabel")
-                                ?: result.getString("activeAppLabel")
-                                ?: "虚拟屏"
                             virtualOverlay.show(label)
                         }
                     }
                     "close", "takeover" -> {
-                        virtualOverlay.dismiss()
+                        if (!isAccessibilityMode) {
+                            virtualOverlay.dismiss()
+                        }
+                        if (prefs.isPaired()) {
+                            PhoneTerminalService.start(appContext, "Mosen 手机在线待命", activeWork = false)
+                        }
                     }
                 }
             }
@@ -771,7 +1407,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 .put("batteryPct", t.batteryPct)
                 .put("isDefaultDialer", t.isDefaultDialer)
                 .put("launcherEnabled", t.isDefaultLauncher)
-                .put("virtualDisplayReady", ShellHelperClient.isVirtualDisplayReady())
+                .put("virtualDisplayReady", isScreenControlReady())
                 .put("autoAnswerUnknown", prefs.autoAnswerUnknown)
                 .toString(),
         )
@@ -787,7 +1423,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
                 .put("batteryPct", telemetry.batteryPct)
                 .put("isDefaultDialer", telemetry.isDefaultDialer)
                 .put("launcherEnabled", telemetry.isDefaultLauncher)
-                .put("virtualDisplayReady", ShellHelperClient.isVirtualDisplayReady()),
+                .put("virtualDisplayReady", isScreenControlReady()),
         )
     }
 
@@ -814,7 +1450,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
         wakeScreenAndShowUi()
         activeCallId = callId
         activeCallMode = mode
-        activeCallStartMs = System.currentTimeMillis()
+        activeCallStartMs = if (mode == "simulate") System.currentTimeMillis() else 0L
 
         _state.update {
             it.copy(
@@ -906,7 +1542,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
     }
 
     fun onIncomingSystemCall(phoneNumber: String, contactName: String?, isKnownContact: Boolean) {
-        if (!prefs.autoAnswerUnknown || isKnownContact) return
+        if (activeCallId != null) return
         pendingIncomingNumber = phoneNumber
         sendJson(
             JSONObject()
@@ -962,19 +1598,24 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
 
     private fun startSilentDigitalCall(callId: String) {
         digitalSetupJob?.cancel()
-        // Keep handset silent (no speakerphone) and mute physical microphone via Telecom.
+        val skipMicMute = DeviceProfile.current().family.callMuteSilencesInjectedUplink
+        // Keep handset silent (no speakerphone) and mute physical microphone via Telecom unless OEM quirk forbids it.
         MosenInCallService.instance?.setSpeakerRoute(false)
-        MosenInCallService.instance?.setMicrophoneMuted(true)
+        if (!skipMicMute) {
+            MosenInCallService.instance?.setMicrophoneMuted(true)
+        }
         val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
         digitalSetupJob = scope.launch {
             var lastError: String? = null
             val deadline = System.currentTimeMillis() + 2_600L
             while (isActive && activeCallId == callId && System.currentTimeMillis() < deadline) {
-                MosenInCallService.instance?.setMicrophoneMuted(true)
+                if (!skipMicMute) {
+                    MosenInCallService.instance?.setMicrophoneMuted(true)
+                }
                 val inCall = audioManager?.mode == AudioManager.MODE_IN_CALL
-                val muted = audioManager?.isMicrophoneMute == true
-                if (!inCall || !muted) {
+                val mutedOk = skipMicMute || audioManager?.isMicrophoneMute == true
+                if (!inCall || !mutedOk) {
                     delay(100)
                     continue
                 }
@@ -1112,6 +1753,12 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
     }
 
     private fun clearActiveCall(notice: String?) {
+        val finishedCall = _state.value.activeCall
+        if (finishedCall != null) {
+            val title = if (finishedCall.mode == "simulate") "完成模拟语音通话" else "通话：${finishedCall.phoneNumber}"
+            val detail = finishedCall.goal.ifBlank { "已完成通话" }
+            recordActivity("call", title, detail)
+        }
         activeCallId = null
         activeCallStartMs = 0L
         _state.update {
@@ -1122,7 +1769,7 @@ class PhoneTerminalEngine private constructor(private val appContext: Context) {
             )
         }
         if (prefs.isPaired()) {
-            PhoneTerminalService.start(appContext, "电话终端在线待命", inCall = false)
+            PhoneTerminalService.start(appContext, "Mosen 手机在线待命", inCall = false, activeWork = false)
         }
     }
 

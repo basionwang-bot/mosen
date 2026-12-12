@@ -65,6 +65,13 @@ object DeviceStatusCollector {
         if (market.isNotEmpty()) return market
         val manufacturer = Build.MANUFACTURER.orEmpty().trim()
         val model = Build.MODEL.orEmpty().trim()
+        if (model.startsWith("sdk_gphone", ignoreCase = true) ||
+            model.startsWith("sdk_phone", ignoreCase = true) ||
+            model.startsWith("emulator", ignoreCase = true) ||
+            model.isEmpty()
+        ) {
+            return "Mosen 手机"
+        }
         return if (model.startsWith(manufacturer, ignoreCase = true)) model else "$manufacturer $model".trim()
     }
 

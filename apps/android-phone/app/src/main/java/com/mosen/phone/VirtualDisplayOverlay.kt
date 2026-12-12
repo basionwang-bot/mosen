@@ -57,7 +57,12 @@ class VirtualDisplayOverlay(private val appContext: Context) {
     private var titleView: TextView? = null
     private var previewImage: ImageView? = null
     private var placeholderText: TextView? = null
+    private var liveDotView: View? = null
+    private var cardBgView: View? = null
     private var pollJob: Job? = null
+    @Volatile private var currentBitmap: android.graphics.Bitmap? = null
+    @Volatile private var lastFrameSeq: Long = 0L
+    @Volatile private var alertTakeover: Boolean = false
 
     fun show(appLabel: String? = null) {
         if (!appLabel.isNullOrBlank()) {
@@ -88,12 +93,44 @@ class VirtualDisplayOverlay(private val appContext: Context) {
         mainHandler.post { updateTitleOnMain(appLabel) }
     }
 
+    fun setAlertState(needsTakeover: Boolean, hint: String? = null) {
+        alertTakeover = needsTakeover
+        if (!hint.isNullOrBlank()) currentTitle = hint
+        mainHandler.post {
+            titleView?.text = currentTitle
+            val density = appContext.resources.displayMetrics.density
+            fun dp(v: Int): Int = (v * density + 0.5f).toInt()
+            cardBgView?.background = GradientDrawable().apply {
+                setColor(Color.parseColor("#EE0B111C"))
+                cornerRadius = dp(20).toFloat()
+                setStroke(
+                    dp(if (needsTakeover) 2 else 1),
+                    Color.parseColor(if (needsTakeover) "#F59E0B" else "#2A364B"),
+                )
+            }
+            liveDotView?.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor(if (needsTakeover) "#F59E0B" else "#22C55E"))
+            }
+            if (needsTakeover && collapsed) {
+                setCollapsedOnMain(false)
+            }
+        }
+    }
+
     fun dismiss() {
         pollJob?.cancel()
         pollJob = null
+        lastFrameSeq = 0L
+        alertTakeover = false
         mainHandler.post {
-            val view = rootView ?: return@post
-            runCatching { windowManager?.removeViewImmediate(view) }
+            val view = rootView
+            if (view != null) {
+                runCatching { windowManager?.removeViewImmediate(view) }
+            }
+            previewImage?.setImageDrawable(null)
+            currentBitmap?.let { bmp -> runCatching { if (!bmp.isRecycled) bmp.recycle() } }
+            currentBitmap = null
             rootView = null
             layoutParams = null
             expandedCard = null
@@ -101,6 +138,8 @@ class VirtualDisplayOverlay(private val appContext: Context) {
             titleView = null
             previewImage = null
             placeholderText = null
+            liveDotView = null
+            cardBgView = null
             showing = false
             collapsed = false
         }
@@ -344,8 +383,11 @@ class VirtualDisplayOverlay(private val appContext: Context) {
             titleView = tvTitle
             previewImage = ivPreview
             placeholderText = tvPlaceholder
+            liveDotView = liveDot
+            cardBgView = card
             showing = true
             collapsed = false
+            lastFrameSeq = 0L
             ensurePolling()
         } catch (err: Throwable) {
             Log.e(TAG, "Failed to attach virtual display overlay: ${err.message}")
@@ -420,14 +462,11 @@ class VirtualDisplayOverlay(private val appContext: Context) {
         if (pollJob?.isActive == true) return
         val pm = appContext.getSystemService(PowerManager::class.java)
         pollJob = scope.launch {
-            val reqArgs = Bundle().apply {
-                putInt("quality", 55)
-                putInt("maxWidth", 360)
-            }
             var emptyStrikes = 0
+            var unchangedStreak = 0
             while (isActive && showing) {
                 if (collapsed || pm?.isInteractive == false) {
-                    delay(700)
+                    delay(850)
                     continue
                 }
                 val state = ShellHelperClient.state.value
@@ -441,24 +480,51 @@ class VirtualDisplayOverlay(private val appContext: Context) {
                     continue
                 }
                 emptyStrikes = 0
+                val reqArgs = Bundle().apply {
+                    putInt("quality", 58)
+                    putInt("maxWidth", 360)
+                    putLong("sinceSeq", lastFrameSeq)
+                }
                 val res = ShellHelperClient.virtualDisplayAction("screenshot", reqArgs)
-                val jpeg = res.getByteArray("jpeg")
+                val unchanged = res.getBoolean("unchanged", false)
+                val seq = res.getLong("frameSeq", 0L)
                 val label = res.getString("activeAppLabel")?.takeIf { it.isNotBlank() }
+                if (unchanged) {
+                    unchangedStreak = (unchangedStreak + 1).coerceAtMost(8)
+                    if (label != null && label != currentTitle) {
+                        currentTitle = label
+                        mainHandler.post { titleView?.text = label }
+                    }
+                    // Adaptive backoff on static screens: drops CPU/Binder overhead near zero.
+                    delay(if (unchangedStreak >= 3) 620L else 320L)
+                    continue
+                }
+                unchangedStreak = 0
+                if (seq > 0L) lastFrameSeq = seq
+                val jpeg = res.getByteArray("jpeg")
                 if (jpeg != null && jpeg.isNotEmpty()) {
                     val bmp = runCatching { BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) }.getOrNull()
                     if (bmp != null) {
                         mainHandler.post {
-                            if (!showing) return@post
+                            if (!showing) {
+                                runCatching { bmp.recycle() }
+                                return@post
+                            }
                             if (label != null) {
                                 currentTitle = label
                                 titleView?.text = label
                             }
+                            val old = currentBitmap
+                            currentBitmap = bmp
                             previewImage?.setImageBitmap(bmp)
                             placeholderText?.visibility = View.GONE
+                            if (old != null && old !== bmp && !old.isRecycled) {
+                                runCatching { old.recycle() }
+                            }
                         }
                     }
                 }
-                delay(320)
+                delay(240)
             }
         }
     }

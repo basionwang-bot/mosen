@@ -6,6 +6,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
@@ -19,24 +20,27 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <application
         android:name=".MosenPhoneApp"
         android:allowBackup="false"
         android:icon="@drawable/mosen_app_icon"
-        android:label="Mosen Phone"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.MosenPhone"
         android:usesCleartextTraffic="true">
 
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:exported="true"
             android:launchMode="singleTask"
             android:showWhenLocked="true"
@@ -65,12 +69,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Optional Home Launcher alias: toggled on by the user when converting a spare phone into a dedicated Mosen terminal. -->
+        <!-- Dedicated Bot Phone Home Launcher alias (enabled when turning this phone into a Mosen Bot Phone). -->
         <activity-alias
             android:name=".LauncherAlias"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
-            android:label="Mosen 终端桌面"
+            android:label="Mosen 桌面"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -94,16 +98,59 @@
             </intent-filter>
         </service>
 
+        <!-- Guided onboarding AccessibilityService: automates Developer Options & reads 6-digit pairing code. -->
+        <service
+            android:name=".setup.MosenSetupAccessibilityService"
+            android:exported="true"
+            android:label="@string/setup_a11y_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/mosen_setup_accessibility" />
+        </service>
+
+        <!-- Living OLED screensaver / charging standby companion face for dedicated Mosen Bot Phone. -->
+        <service
+            android:name=".MosenDreamService"
+            android:exported="true"
+            android:icon="@drawable/mosen_app_icon"
+            android:label="@string/mosen_dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/mosen_dream_info" />
+        </service>
+
         <service
             android:name=".PhoneTerminalService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice|phoneCall|microphone" />
+            android:foregroundServiceType="specialUse|connectedDevice|phoneCall|microphone">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Persistent AI companion terminal bridge for calls and on-device automation" />
+        </service>
 
         <receiver
             android:name=".BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".setup.PairingReplyReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.mosen.phone.action.SUBMIT_PAIRING_CODE" />
             </intent-filter>
         </receiver>
 

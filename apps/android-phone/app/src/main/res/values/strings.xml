@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mosen Phone</string>
+    <string name="setup_a11y_label">Mosen 引导协助</string>
+    <string name="setup_a11y_description">仅在首次准备手机时，帮 Mosen 自动点击系统设置并读取配对码，让您免电脑、零繁琐步骤完成激活。</string>
+    <string name="mosen_dream_label">Mosen 灵动待机</string>
+</resources>

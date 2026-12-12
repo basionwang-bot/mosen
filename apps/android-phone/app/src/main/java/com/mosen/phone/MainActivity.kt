@@ -4,14 +4,22 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
+import com.mosen.phone.setup.AssistedSetupCoordinator
+import com.mosen.phone.setup.DeveloperSettings
 
 class MainActivity : ComponentActivity() {
     private lateinit var engine: PhoneTerminalEngine
@@ -28,8 +36,25 @@ class MainActivity : ComponentActivity() {
         engine.refreshTelemetry()
     }
 
+    private val micPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(this, "请允许麦克风权限后再按住说话", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Edge-to-edge full-screen glass so Mosen's face spans behind status & navigation bars
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = Color.TRANSPARENT
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -40,7 +65,6 @@ class MainActivity : ComponentActivity() {
                     WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
             )
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         engine = PhoneTerminalEngine.get(this)
         if (engine.prefs.isPaired()) {
@@ -50,14 +74,38 @@ class MainActivity : ComponentActivity() {
             engine.startPairing()
         }
 
+        val initialScreenPreview = intent?.getStringExtra(EXTRA_PREVIEW_SCREEN)
+
         setContent {
+            val ui by engine.state.collectAsState()
+            // Power-smart screen wake: hold FLAG_KEEP_SCREEN_ON ONLY during active calls or active auto-setup,
+            // never blindly 24/7 on a compact square phone.
+            val keepScreenOn = ui.activeCall != null || ui.assistState.active
+            LaunchedEffect(keepScreenOn) {
+                if (keepScreenOn) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+
             MosenTerminalScreen(
                 engine = engine,
+                initialPreviewMode = initialScreenPreview,
                 onRequestPermissions = { requestCorePermissions() },
                 onRequestDefaultDialer = { requestDefaultDialerRole() },
                 onRequestBatteryUnrestricted = { requestIgnoreBatteryOptimizations() },
                 onToggleLauncherMode = { enabled -> toggleLauncherMode(enabled) },
                 onOpenSystemDialerSettings = { openAppDetailsSettings() },
+                onOpenWifiSettings = { openFirstAvailable(DeveloperSettings.wifiPage()) },
+                onOpenAccessibilitySettings = {
+                    runCatching { startActivity(DeveloperSettings.accessibilitySettings()) }
+                        .onFailure { openAppDetailsSettings() }
+                },
+                onOpenDreamSettings = { openDreamSettings() },
+                onStartAutoConfigure = { AssistedSetupCoordinator.startAutoSetup(this) },
+                onOpenWirelessManual = { AssistedSetupCoordinator.openWirelessSettingsForManualPairing(this) },
+                onRequestMicPermission = { micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
             )
         }
     }
@@ -65,12 +113,18 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         engine.refreshTelemetry()
+        engine.setForegroundActive(true)
         if (engine.prefs.isPaired()) {
             PhoneTerminalService.start(this)
             engine.ensureConnected()
         } else {
             engine.ensurePairingActive()
         }
+    }
+
+    override fun onPause() {
+        engine.setForegroundActive(false)
+        super.onPause()
     }
 
     private fun requestCorePermissions() {
@@ -132,6 +186,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun openDreamSettings() {
+        val candidates = listOf(
+            Intent(Settings.ACTION_DREAM_SETTINGS),
+            Intent(Settings.ACTION_DISPLAY_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        openFirstAvailable(candidates)
+    }
+
     private fun openAppDetailsSettings() {
         try {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -141,5 +204,15 @@ class MainActivity : ComponentActivity() {
         } catch (_: Throwable) {
             // ignore
         }
+    }
+
+    private fun openFirstAvailable(intents: List<Intent>) {
+        for (intent in intents) {
+            if (runCatching { startActivity(intent) }.isSuccess) return
+        }
+    }
+
+    companion object {
+        const val EXTRA_PREVIEW_SCREEN = "mosen_preview_screen"
     }
 }

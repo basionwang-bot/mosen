@@ -3,6 +3,8 @@ package com.mosen.phone
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import com.mosen.phone.face.FaceSurfaceTheme
+import com.mosen.phone.face.LauncherGridMode
 
 class TerminalPrefs(private val context: Context) {
     private val prefs = context.getSharedPreferences("mosen_phone_terminal", Context.MODE_PRIVATE)
@@ -70,6 +72,45 @@ class TerminalPrefs(private val context: Context) {
             } else {
                 prefs.edit().remove("default_sim_slot").apply()
             }
+        }
+
+    var faceTheme: FaceSurfaceTheme
+        get() = FaceSurfaceTheme.fromId(prefs.getString("face_theme", null))
+        set(value) {
+            prefs.edit().putString("face_theme", value.id).apply()
+        }
+
+    var gridMode: LauncherGridMode
+        get() = LauncherGridMode.fromId(prefs.getString("launcher_grid_mode", null))
+        set(value) {
+            prefs.edit().putString("launcher_grid_mode", value.id).apply()
+        }
+
+    var focusedBotId: String?
+        get() = prefs.getString("focused_bot_id", null)?.takeIf { it.isNotBlank() }
+        set(value) {
+            if (value.isNullOrBlank()) {
+                prefs.edit().remove("focused_bot_id").apply()
+            } else {
+                prefs.edit().putString("focused_bot_id", value).apply()
+            }
+        }
+
+    var pinnedBotIds: List<String>
+        get() = prefs.getString("pinned_bot_ids", null)
+            ?.split(",")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            .orEmpty()
+        set(value) {
+            val cleaned = value.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(9)
+            prefs.edit().putString("pinned_bot_ids", cleaned.joinToString(",")).apply()
+        }
+
+    var onboardingDismissed: Boolean
+        get() = prefs.getBoolean("onboarding_dismissed", false)
+        set(value) {
+            prefs.edit().putBoolean("onboarding_dismissed", value).apply()
         }
 
     fun isPaired(): Boolean = !deviceToken.isNullOrBlank() && !terminalId.isNullOrBlank()
