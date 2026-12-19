@@ -43,7 +43,7 @@
 - **双引擎算力 · 本机 CLI 零差价直连**：配对你的个人电脑，直接在本地代码仓库中无差价调度已登录的 **Claude Code**、**OpenAI Codex**、**Antigravity**、**Gemini CLI**、**OpenCode** 与 **Kimi Code**；合上笔记本外出时，无缝交棒至 **24/7 独立隔离云端电脑沙箱**继续执行。
 - **五大终端 + 真实电话接力**：在桌面端发起任务，通勤路上用 iPhone 接听伙伴打来的 **CallKit 原生语音来电**，随时一键接管伙伴电脑屏幕，甚至用一台闲置安卓机插卡跑 **Mosen Phone**，让 AI 经你批准后替你拨打和接听真实运营商电话。
 - **超越聊天框的结构化交付**：伙伴直接产出可分享/导出 PDF 的 **Pages**、每日自动巡检更新的 **Follow Cards**、任务看板与多人多伙伴同屏协同的 **组织作战室（Org Rooms）**。
-- **核心框架半开源（Open-Core · Apache-2.0）**：把最硬核的**安卓免 Root 电话终端**、**提供商中立沙箱框架与安全守卫**、**跨端 60fps 灵动表情引擎**、**端侧节点安全桥接 SDK** 与 **ESP32/树莓派硬件固件** 全部开源在本仓库，既可逐行审计安全边界，也可直接拆出来用到你自己的 Agent 项目里。
+- **核心框架半开源（Open-Core · Apache-2.0）**：把最硬核的**远控语音直通套件（ChatGPT Skydive / Codex + 88 KB 自研免重启 CoreAudio 虚拟麦）**、**安卓免 Root 电话终端**、**提供商中立沙箱框架与安全守卫**、**跨端 60fps 灵动表情引擎**、**端侧节点安全桥接 SDK** 与 **ESP32/树莓派硬件固件** 全部开源在本仓库，既可逐行审计安全边界，也可直接拆出来用到你自己的 Agent 项目里。
 
 ---
 
@@ -51,15 +51,15 @@
 
 > 国内网络推荐优先点击 **国内高速直链（上海 COS）**，海外用户或需要 SHA-256 校验可直接从 **GitHub Releases** 获取。桌面端内置自动更新与线上实时同步。
 
-| 平台客户端               | 版本与架构特性                                                              | 国内高速直链（上海 COS）                                                                     | GitHub Releases                                                                           |
-| :----------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- |
-| **macOS 桌面端**         | `v0.10.6` · Apple Silicon & Intel 通用包 · 60fps 硬件级远程控电脑、窗口级直连与免费本机 CLI 桥接 | [**高速下载 `.dmg` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.6-universal.dmg) | [**GitHub `.dmg` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            |
-| **Windows 桌面端**       | `v0.10.8` · `x64` 安装程序 · 混合本地秒启、自适应 H.264 硬件远控与物理鼠标自动让权          | [**高速下载 `.exe` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-Setup-0.10.8.exe)     | [**GitHub `.exe` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            |
-| **Linux 桌面端**         | `v0.10.6` · `x64 AppImage` + Ed25519 签名（`.sig`）· 免费本机桥接与远程桌面中继             | [**高速下载 `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.6.AppImage) | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
-| **iOS（iPhone / iPad）** | `App Store 正式版` · 原生 Liquid Glass · 60fps 硬件远控电脑 · **CallKit** 语音来电 · 灵动岛 | [**美区 App Store 下载 ↗**](https://apps.apple.com/us/app/mosen/id6795076829)               | [**App Store (US) ↗**](https://apps.apple.com/us/app/mosen/id6795076829)                 |
-| **Android 主客户端**     | `v1.1.7` · 原生客户端 · 60fps 伙伴头像动画 · 默认流式输出 · 60fps 远控电脑 · 全屏语音通话    | [**高速下载 `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk)             | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
+| 平台客户端               | 版本与架构特性                                                                                                 | 国内高速直链（上海 COS）                                                                     | GitHub Releases                                                                           |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- |
+| **macOS 桌面端**         | `v0.10.6` · Apple Silicon & Intel 通用包 · 60fps 硬件级远程控电脑、窗口级直连与免费本机 CLI 桥接               | [**高速下载 `.dmg` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.6-universal.dmg) | [**GitHub `.dmg` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            |
+| **Windows 桌面端**       | `v0.10.8` · `x64` 安装程序 · 混合本地秒启、自适应 H.264 硬件远控与物理鼠标自动让权                             | [**高速下载 `.exe` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-Setup-0.10.8.exe)     | [**GitHub `.exe` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)            |
+| **Linux 桌面端**         | `v0.10.6` · `x64 AppImage` + Ed25519 签名（`.sig`）· 免费本机桥接与远程桌面中继                                | [**高速下载 `.AppImage` ↗**](https://app.hermespet.cc/api/v1/releases/Mosen-0.10.6.AppImage) | [**GitHub `.AppImage` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
+| **iOS（iPhone / iPad）** | `App Store 正式版` · 原生 Liquid Glass · 60fps 硬件远控电脑 · **CallKit** 语音来电 · 灵动岛                    | [**美区 App Store 下载 ↗**](https://apps.apple.com/us/app/mosen/id6795076829)                | [**App Store (US) ↗**](https://apps.apple.com/us/app/mosen/id6795076829)                  |
+| **Android 主客户端**     | `v1.1.7` · 原生客户端 · 60fps 伙伴头像动画 · 默认流式输出 · 60fps 远控电脑 · 全屏语音通话                      | [**高速下载 `mosen.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen.apk)             | [**GitHub `mosen.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest)       |
 | **Android 电话终端**     | `v0.4.1` · 备用机插卡专用 · 免电脑机内引导 · 双引擎控机（后台虚拟屏 + 无障碍主屏）与纯数字通话（**本仓开源**） | [**高速下载 `mosen-phone.apk` ↗**](https://app.hermespet.cc/api/v1/releases/mosen-phone.apk) | [**GitHub `mosen-phone.apk` ↗**](https://github.com/basionwang-bot/mosen/releases/latest) |
-| **Web 网页工作台**       | 免安装浏览器直连，与桌面和手机端毫秒级同步                                  | [**打开 app.hermespet.cc ↗**](https://app.hermespet.cc)                                      | [**官网与文档 ↗**](https://basion.wang/mosen/)                                            |
+| **Web 网页工作台**       | 免安装浏览器直连，与桌面和手机端毫秒级同步                                                                     | [**打开 app.hermespet.cc ↗**](https://app.hermespet.cc)                                      | [**官网与文档 ↗**](https://basion.wang/mosen/)                                            |
 
 ---
 
@@ -71,18 +71,19 @@
   <img src="./assets/architecture-diy.svg" alt="Mosen 云端大脑与开源端侧生态架构图" width="100%" />
 </p>
 
-### 已开源的 4 大核心框架 + 硬件与技能生态
+### 已开源的 5 大核心框架 + 硬件与技能生态
 
-| 路径                                              | 模块名                        | 技术亮点（可直接复用或二开）                                                                                                                                                                                                                                                       | 协议                      |
-| :------------------------------------------------ | :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------ |
-| [`apps/android-phone`](./apps/android-phone/)     | **Mosen Phone 安卓电话终端**  | 完整原生 Kotlin / Jetpack Compose 项目：免 Root UID 2000 助手（`MosenHelperMain` + `ShellCallAudio`）实现 `DIRECT`/`REDIRECT` 纯数字静音通话音频注入、180 Hz 高通 + 自适应噪声门限滤波、全双工防误触打断（`call.interrupt`）、原生 `InCallService`、6 位配对码与可选桌面启动器模式 | `Apache-2.0`              |
-| [`packages/sandbox-kit`](./packages/sandbox-kit/) | **`@mosen/sandbox-kit`**      | 提供商中立的 `SandboxProvider` 统一接口、硬安全守卫（拦截 AWS/GCP/阿里云/腾讯云元数据探测、容器 Socket、`/proc/1` 内核敏感路径及 `nsenter`/`unshare`/`mount` 等逃逸原语）、离线 `InMemorySandboxProvider` 与可复用 `runSandboxConformanceSuite()` 一致性测试套件                   | `Apache-2.0`              |
-| [`packages/boopface`](./packages/boopface/)       | **`@mosen/boopface`**         | 零依赖 60fps 跨端灵动表情与几何引擎：19 种实时 Agent 状态（含 6 段随机 `thinking` 场景、语音、响铃、审批与彩蛋戳一戳）+ 16 种伙伴轮廓 + 高对比度 SVG 渲染工具，通用于 Web / React Native / Android Compose / ESP32                                                                 | `Apache-2.0` + MIT Notice |
-| [`packages/node-sdk`](./packages/node-sdk/)       | **`@mosen/node-sdk`**         | 纯出站 `wss://` 端侧节点桥接与 CLI（`mosen-node`）：自动发现 6 款本地编程 CLI（`claude`/`codex`/`agy`/`gemini`/`opencode`/`kimi`）、防符号链接逃逸的私钥目录隔离（封锁 `~/.ssh`/`~/.aws`/`~/.gnupg`）、集成沙箱安全守卫与 `defineToolHook()` 自定义工具钩子                        | `Apache-2.0`              |
-| [`packages/protocol`](./packages/protocol/)       | **`@mosen/protocol`**         | 零第三方依赖的端云通信帧协议、字节上限与 HTTPS/回环安全源校验器                                                                                                                                                                                                                    | `Apache-2.0`              |
-| [`packages/plugin-kit`](./packages/plugin-kit/)   | **`@mosen/plugin-kit`**       | 兼容 **Agent Plugins 1.1.0** 的 `SKILL.md` 与远程 HTTPS MCP 插件脚手架及安全校验 CLI                                                                                                                                                                                               | `Apache-2.0`              |
-| [`gadgets/`](./gadgets/)                          | **ESP32 拍拍键 & 树莓派节点** | 约 ¥59 成本的 ESP32-S3 钴蓝桌面审批拍拍键（PlatformIO C++ 固件）+ 树莓派/NAS 24h 非 root 加固 Home Assistant 节点                                                                                                                                                                  | `Apache-2.0`              |
-| [`skills/`](./skills/)                            | **官方起步技能与 MCP 模板**   | 可一键导入的 `SKILL.md` 技能与远程 MCP 服务端模板                                                                                                                                                                                                                                  | `Apache-2.0`              |
+| 路径                                                        | 模块名                        | 技术亮点（可直接复用或二开）                                                                                                                                                                                                                                                                                        | 协议                      |
+| :---------------------------------------------------------- | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------ |
+| [`packages/remote-voice-kit`](./packages/remote-voice-kit/) | **`@mosen/remote-voice-kit`** | **远程语音直控 Mac 桌面 AI 助手（ChatGPT Skydive / Codex 工作流）**：内置 88 KB 自研通用 CoreAudio `AudioServerPlugIn` 虚拟麦克风（`MosenAudio.driver`，免下载、免重启一键热激活，不抢系统扬声器）+ 原生 Swift 推流/AX 桥接（零驱动 Typing 兜底防环境音、`Esc × 2` 急停、崩溃自动还原原麦）+ 零依赖双轨协议与编排器 | `Apache-2.0`              |
+| [`apps/android-phone`](./apps/android-phone/)               | **Mosen Phone 安卓电话终端**  | 完整原生 Kotlin / Jetpack Compose 项目：免 Root UID 2000 助手（`MosenHelperMain` + `ShellCallAudio`）实现 `DIRECT`/`REDIRECT` 纯数字静音通话音频注入、180 Hz 高通 + 自适应噪声门限滤波、全双工防误触打断（`call.interrupt`）、原生 `InCallService`、6 位配对码与可选桌面启动器模式                                  | `Apache-2.0`              |
+| [`packages/sandbox-kit`](./packages/sandbox-kit/)           | **`@mosen/sandbox-kit`**      | 提供商中立的 `SandboxProvider` 统一接口、硬安全守卫（拦截 AWS/GCP/阿里云/腾讯云元数据探测、容器 Socket、`/proc/1` 内核敏感路径及 `nsenter`/`unshare`/`mount` 等逃逸原语）、离线 `InMemorySandboxProvider` 与可复用 `runSandboxConformanceSuite()` 一致性测试套件                                                    | `Apache-2.0`              |
+| [`packages/boopface`](./packages/boopface/)                 | **`@mosen/boopface`**         | 零依赖 60fps 跨端灵动表情与几何引擎：19 种实时 Agent 状态（含 6 段随机 `thinking` 场景、语音、响铃、审批与彩蛋戳一戳）+ 16 种伙伴轮廓 + 高对比度 SVG 渲染工具，通用于 Web / React Native / Android Compose / ESP32                                                                                                  | `Apache-2.0` + MIT Notice |
+| [`packages/node-sdk`](./packages/node-sdk/)                 | **`@mosen/node-sdk`**         | 纯出站 `wss://` 端侧节点桥接与 CLI（`mosen-node`）：自动发现 6 款本地编程 CLI（`claude`/`codex`/`agy`/`gemini`/`opencode`/`kimi`）、防符号链接逃逸的私钥目录隔离（封锁 `~/.ssh`/`~/.aws`/`~/.gnupg`）、集成沙箱安全守卫与 `defineToolHook()` 自定义工具钩子                                                         | `Apache-2.0`              |
+| [`packages/protocol`](./packages/protocol/)                 | **`@mosen/protocol`**         | 零第三方依赖的端云通信帧协议、字节上限与 HTTPS/回环安全源校验器                                                                                                                                                                                                                                                     | `Apache-2.0`              |
+| [`packages/plugin-kit`](./packages/plugin-kit/)             | **`@mosen/plugin-kit`**       | 兼容 **Agent Plugins 1.1.0** 的 `SKILL.md` 与远程 HTTPS MCP 插件脚手架及安全校验 CLI                                                                                                                                                                                                                                | `Apache-2.0`              |
+| [`gadgets/`](./gadgets/)                                    | **ESP32 拍拍键 & 树莓派节点** | 约 ¥59 成本的 ESP32-S3 钴蓝桌面审批拍拍键（PlatformIO C++ 固件）+ 树莓派/NAS 24h 非 root 加固 Home Assistant 节点                                                                                                                                                                                                   | `Apache-2.0`              |
+| [`skills/`](./skills/)                                      | **官方起步技能与 MCP 模板**   | 可一键导入的 `SKILL.md` 技能与远程 MCP 服务端模板                                                                                                                                                                                                                                                                   | `Apache-2.0`              |
 
 > **闭源托管部分**：云端多租户编排（API / Worker / Postgres RLS）、商业订阅与计费系统、以及 Web / Desktop / iOS / Android 主客户端完整工程。
 
@@ -200,8 +201,33 @@ cd apps/android-phone
 ./gradlew :app:assembleDebug
 ```
 
+### 5. 用 `@mosen/remote-voice-kit` 远程语音直控 Mac 上的 Skydive / Codex 桌面助手
+
+```bash
+# macOS 一键编译 88 KB 通用 CoreAudio 虚拟麦驱动与 Swift 桥接（arm64 + x86_64）
+pnpm --filter @mosen/remote-voice-kit run build:native
+```
+
+```ts
+import { createDesktopVoiceControl, SKYDIVE_DESKTOP_ASSISTANT } from "@mosen/remote-voice-kit";
+
+const voice = createDesktopVoiceControl({
+  platform: process.platform,
+  userDataDir: "/tmp/mosen-voice",
+  voiceBridgePath: "./packages/remote-voice-kit/build/voice-bridge/mosen-voice-bridge",
+  bundledDriverPath: "./packages/remote-voice-kit/build/virtual-audio/MosenAudio.driver",
+  assistant: SKYDIVE_DESKTOP_ASSISTANT,
+  isLocked: () => false,
+});
+
+await voice.restorePendingMic();
+const state = await voice.probe({ force: true }); // virtual_mic 或零驱动 text_fallback 即开即用
+```
+
 更多深入文档：
 
+- [远控语音直通 × ChatGPT Skydive / Codex 架构白皮书](./docs/remote-voice-control.md)
+- [`@mosen/remote-voice-kit` 编译与接入指南](./packages/remote-voice-kit/README.md)
 - [Mosen Phone 免 Root 安卓电话终端架构与编译指南](./apps/android-phone/README.md)
 - [本机安全边界与人类主权白皮书](./docs/security-model.md)
 - [DIY 节点与本地 CLI 桥接指南](./docs/diy-node-guide.md)

@@ -7,3 +7,4 @@ coverage/
 .env.*
 !.env.example
 .pio/
+packages/remote-voice-kit/build/

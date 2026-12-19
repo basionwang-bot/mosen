@@ -2,7 +2,7 @@
   "name": "mosen",
   "private": true,
   "version": "1.0.0",
-  "description": "Mosen — Persistent AI partners across Web, Desktop & Mobile. Open-core repository: Android Call Terminal, Provider-Neutral Sandbox Kit, Cross-Platform BoopFace Expression Engine, Edge Node SDK, Hardware Gadgets & MCP Skills.",
+  "description": "Mosen — Persistent AI partners across Web, Desktop & Mobile. Open-core repository: Remote Voice Control Kit (Skydive / Codex + CoreAudio virtual mic), Android Call Terminal, Provider-Neutral Sandbox Kit, Cross-Platform BoopFace Expression Engine, Edge Node SDK, Hardware Gadgets & MCP Skills.",
   "license": "Apache-2.0",
   "homepage": "https://basion.wang/mosen/",
   "repository": {

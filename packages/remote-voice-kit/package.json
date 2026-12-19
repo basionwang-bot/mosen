@@ -1,0 +1,25 @@
+{
+  "name": "@mosen/remote-voice-kit",
+  "version": "0.1.0",
+  "description": "Zero-download, zero-reboot remote voice control kit for macOS AI desktop assistants (ChatGPT Skydive / Codex workflows): bundled CoreAudio AudioServerPlugIn virtual microphone, native Swift audio/AX bridge, dual-mode Node controller, and zero-dependency wire protocol.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "native",
+    "scripts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "build:native": "node scripts/build-voice-bridge.mjs && node scripts/build-virtual-audio.mjs"
+  }
+}
