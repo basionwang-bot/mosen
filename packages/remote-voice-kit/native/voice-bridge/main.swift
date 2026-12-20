@@ -182,6 +182,17 @@ private func setDefaultInputDeviceId(_ deviceId: AudioDeviceID) -> Bool {
   return AudioObjectSetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, size, &mutableId) == noErr
 }
 
+private func isDeviceRunningSomewhere(_ deviceId: AudioDeviceID) -> Bool {
+  var addr = AudioObjectPropertyAddress(
+    mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+    mScope: kAudioObjectPropertyScopeGlobal,
+    mElement: kAudioObjectPropertyElementMain
+  )
+  var running: UInt32 = 0
+  var size = UInt32(MemoryLayout<UInt32>.size)
+  return AudioObjectGetPropertyData(deviceId, &addr, 0, nil, &size, &running) == noErr && running != 0
+}
+
 private func findVirtualLoopbackDevice(preferredName: String?) -> AudioDeviceInfo? {
   let devices = listAudioDevices().filter { $0.inputChannels > 0 && $0.outputChannels > 0 }
   if let preferred = preferredName?.trimmingCharacters(in: .whitespacesAndNewlines), !preferred.isEmpty {
@@ -193,7 +204,7 @@ private func findVirtualLoopbackDevice(preferredName: String?) -> AudioDeviceInf
       return partial
     }
   }
-  if let bundled = devices.first(where: { $0.uid == "com.mosen.virtual-audio.device" }) {
+  if let bundled = devices.first(where: { $0.uid == "com.basion.mosen.virtual-audio.device" }) {
     return bundled
   }
   let priorityPatterns = [
@@ -313,8 +324,8 @@ private final class VirtualMicPlayer {
 
     lock.withLock {
       if muted { return }
-      let maxBuffered = Int(outputRate * 0.24)
-      let targetBuffered = Int(outputRate * 0.08)
+      let maxBuffered = Int(outputRate * 0.36)
+      let targetBuffered = Int(outputRate * 0.10)
       if count > maxBuffered {
         let drop = count - targetBuffered
         readIndex = (readIndex + drop) % capacity
@@ -510,6 +521,28 @@ private func isAssistantRunning(bundleId: String) -> Bool {
   return runningAssistantApp(bundleId: bundleId) != nil
 }
 
+private func resolveInstalledAssistantAppPath(configuredPath: String, bundleId: String) -> String? {
+  if let runningPath = runningAssistantApp(bundleId: bundleId)?.bundleURL?.path,
+    FileManager.default.fileExists(atPath: runningPath)
+  {
+    return runningPath
+  }
+  if !configuredPath.isEmpty && FileManager.default.fileExists(atPath: configuredPath) {
+    return configuredPath
+  }
+  let codexPath = (NSHomeDirectory() as NSString).appendingPathComponent(".codex/skydive/Skydive.app")
+  if FileManager.default.fileExists(atPath: codexPath) {
+    return codexPath
+  }
+  if !bundleId.isEmpty,
+    let lsUrl = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId),
+    FileManager.default.fileExists(atPath: lsUrl.path)
+  {
+    return lsUrl.path
+  }
+  return nil
+}
+
 private func launchAssistant(appPath: String, completion: @escaping (Bool, String?) -> Void) {
   let url = URL(fileURLWithPath: appPath)
   guard FileManager.default.fileExists(atPath: appPath) else {
@@ -611,6 +644,84 @@ private func findAssistantTextInput(pid: pid_t) -> AXUIElement? {
   return nil
 }
 
+private func findAssistantSessionMenuItems(pid: pid_t) -> [(title: String, enabled: Bool, element: AXUIElement)] {
+  guard AXIsProcessTrusted() else { return [] }
+  let appEl = AXUIElementCreateApplication(pid)
+  guard let menuBar = axCopyAttribute(appEl, kAXMenuBarAttribute),
+    let mbItems = axCopyAttribute(menuBar as! AXUIElement, kAXChildrenAttribute) as? [AXUIElement]
+  else {
+    return []
+  }
+  var fallbackAll: [(title: String, enabled: Bool, element: AXUIElement)] = []
+  for item in mbItems {
+    let topTitle = ((axCopyAttribute(item, kAXTitleAttribute) as? String) ?? "").trimmingCharacters(in: .whitespaces)
+    guard let menus = axCopyAttribute(item, kAXChildrenAttribute) as? [AXUIElement],
+      let menu = menus.first,
+      let children = axCopyAttribute(menu, kAXChildrenAttribute) as? [AXUIElement]
+    else {
+      continue
+    }
+    let parsed: [(title: String, enabled: Bool, element: AXUIElement)] = children.compactMap { mi in
+      guard let title = axCopyAttribute(mi, kAXTitleAttribute) as? String, !title.isEmpty else { return nil }
+      let enabled = (axCopyAttribute(mi, kAXEnabledAttribute) as? Bool) ?? true
+      return (title, enabled, mi)
+    }
+    if topTitle == "Session" || topTitle == "会话" || topTitle == "工作阶段" {
+      return parsed
+    }
+    fallbackAll.append(contentsOf: parsed)
+  }
+  return fallbackAll
+}
+
+private func isStartVoiceMenuTitle(_ title: String) -> Bool {
+  let lower = title.lowercased()
+  return lower == "start voice" || lower.contains("start voice") || title.contains("开始语音") || title.contains("开启语音")
+}
+
+private func isStopVoiceMenuTitle(_ title: String) -> Bool {
+  let lower = title.lowercased()
+  return lower == "stop voice" || lower.contains("stop voice") || title.contains("停止语音") || title.contains("结束语音")
+}
+
+private func isStopSessionMenuTitle(_ title: String) -> Bool {
+  let lower = title.lowercased()
+  return lower.contains("stop skydive") || lower.contains("hide composer") || title.contains("停止 skydive") || title.contains("隐藏")
+}
+
+/// Triggers the native assistant's `Session -> Start Voice` command via macOS Accessibility API
+/// so it immediately opens live voice listening on our virtual microphone without AppleScript popups.
+private func triggerAssistantStartVoice(pid: pid_t) -> Bool {
+  let items = findAssistantSessionMenuItems(pid: pid)
+  if items.contains(where: { isStopVoiceMenuTitle($0.title) && $0.enabled }) {
+    return true
+  }
+  if let startItem = items.first(where: { isStartVoiceMenuTitle($0.title) && $0.enabled }) {
+    return AXUIElementPerformAction(startItem.element, kAXPressAction as CFString) == .success
+  }
+  return false
+}
+
+/// Cleanly stops live voice listening in the native assistant (and halts/hides the session on stop).
+private func triggerAssistantStopVoice(pid: pid_t, emergency: Bool) {
+  let items = findAssistantSessionMenuItems(pid: pid)
+  if let stopVoice = items.first(where: { isStopVoiceMenuTitle($0.title) && $0.enabled }) {
+    _ = AXUIElementPerformAction(stopVoice.element, kAXPressAction as CFString)
+    usleep(120_000)
+  }
+  let refreshed = findAssistantSessionMenuItems(pid: pid)
+  if emergency {
+    if let stopAll = refreshed.first(where: { $0.title.lowercased().contains("stop skydive and hide") && $0.enabled })
+      ?? refreshed.first(where: { $0.title.lowercased() == "stop skydive" && $0.enabled })
+      ?? refreshed.first(where: { isStopSessionMenuTitle($0.title) && $0.enabled })
+    {
+      _ = AXUIElementPerformAction(stopAll.element, kAXPressAction as CFString)
+    }
+  } else if let hideItem = refreshed.first(where: { isStopSessionMenuTitle($0.title) && $0.enabled }) {
+    _ = AXUIElementPerformAction(hideItem.element, kAXPressAction as CFString)
+  }
+}
+
 private func ensureAssistantTypingMode(bundleId: String) -> AXUIElement? {
   guard let app = runningAssistantApp(bundleId: bundleId) else { return nil }
   let pid = app.processIdentifier
@@ -693,6 +804,9 @@ private final class BridgeController {
   let preferredDevice: String?
 
   private var active = false
+  private var startingVirtualMic = false
+  private var startGeneration = 0
+  private var preRollChunks: [(Data, Int)] = []
   private var muted = false
   private var activeTransportMode: String?
   private var originalInputUid: String?
@@ -700,6 +814,7 @@ private final class BridgeController {
   private var player: VirtualMicPlayer?
   private var watchTimer: DispatchSourceTimer?
   private let queue = DispatchQueue(label: "mosen.voice-bridge.controller")
+  private let startQueue = DispatchQueue(label: "mosen.voice-bridge.startup", qos: .userInteractive)
 
   init(appPath: String, bundleId: String, stateFilePath: String?, preferredDevice: String?) {
     self.appPath = appPath
@@ -709,7 +824,8 @@ private final class BridgeController {
   }
 
   func emitCurrentState(reason: String? = nil, message: String? = nil) {
-    let appInstalled = !appPath.isEmpty && FileManager.default.fileExists(atPath: appPath)
+    let resolvedPath = resolveInstalledAssistantAppPath(configuredPath: appPath, bundleId: bundleId)
+    let appInstalled = resolvedPath != nil
     let vdev = (active && activeTransportMode == "virtual_mic" ? virtualDevice : nil)
       ?? findVirtualLoopbackDevice(preferredName: preferredDevice)
     let running = isAssistantRunning(bundleId: bundleId)
@@ -756,18 +872,26 @@ private final class BridgeController {
         self.emitCurrentState(reason: "unsupported_os", message: "需要 macOS 26 及以上系统")
         return
       }
-      if self.appPath.isEmpty || !FileManager.default.fileExists(atPath: self.appPath) {
+      guard let resolvedAppPath = resolveInstalledAssistantAppPath(
+        configuredPath: self.appPath,
+        bundleId: self.bundleId
+      ) else {
         self.emitCurrentState(reason: "assistant_missing", message: "未在电脑上检测到本机语音控屏助手")
         return
       }
 
       let vdev = findVirtualLoopbackDevice(preferredName: self.preferredDevice)
 
+      if self.startingVirtualMic {
+        self.muted = initialMuted
+        return
+      }
+
       if self.active {
         // Hot-upgrade from text_fallback to virtual_mic if the driver just became available.
         if self.activeTransportMode == "text_fallback", let upgradedDev = vdev {
           self.stopInternalLocked(emergency: false)
-          self.startVirtualMicLocked(vdev: upgradedDev, initialMuted: initialMuted)
+          self.startVirtualMicLocked(vdev: upgradedDev, appPath: resolvedAppPath, initialMuted: initialMuted)
           return
         }
         self.muted = initialMuted
@@ -777,15 +901,16 @@ private final class BridgeController {
       }
 
       if let vdev {
-        self.startVirtualMicLocked(vdev: vdev, initialMuted: initialMuted)
+        self.startVirtualMicLocked(vdev: vdev, appPath: resolvedAppPath, initialMuted: initialMuted)
       } else {
-        self.startTextFallbackLocked(initialMuted: initialMuted)
+        self.startTextFallbackLocked(appPath: resolvedAppPath, initialMuted: initialMuted)
       }
     }
   }
 
-  private func startVirtualMicLocked(vdev: AudioDeviceInfo, initialMuted: Bool) {
-    // Save current system default input UID before switching so we always restore cleanly.
+  private func startVirtualMicLocked(vdev: AudioDeviceInfo, appPath resolvedAppPath: String, initialMuted: Bool) {
+    // 1. Save current system default input UID and switch to the virtual mic FIRST so that when
+    //    the assistant starts voice capture, it binds directly to Mosen Virtual Audio.
     if let currentId = getDefaultInputDeviceId(),
       let currentUid = getDeviceStringProperty(currentId, kAudioDevicePropertyDeviceUID),
       currentUid != vdev.uid
@@ -800,46 +925,139 @@ private final class BridgeController {
       return
     }
 
-    let newPlayer = VirtualMicPlayer(device: vdev)
-    newPlayer.setMuted(initialMuted)
-    guard newPlayer.start() else {
-      self.restoreMicLocked()
-      self.emitCurrentState(reason: "error", message: "无法启动虚拟麦克风音频通道")
-      return
-    }
-
+    self.startGeneration += 1
+    let myGen = self.startGeneration
     self.virtualDevice = vdev
-    self.player = newPlayer
-    self.active = true
+    self.player = nil
+    self.active = false
+    self.startingVirtualMic = true
+    self.preRollChunks.removeAll(keepingCapacity: true)
     self.muted = initialMuted
     self.activeTransportMode = "virtual_mic"
-    self.startWatcherLocked()
 
-    // Launch the native desktop assistant AFTER virtual mic is active so it binds directly to it.
-    launchAssistant(appPath: self.appPath) { [weak self] ok, errMsg in
+    let bundleId = self.bundleId
+    startQueue.async { [weak self] in
       guard let self else { return }
-      self.queue.async {
-        if !ok {
-          self.stopInternalLocked(emergency: false)
-          self.emitCurrentState(reason: "error", message: errMsg ?? "无法唤起本机语音控屏助手")
+
+      // 2. Ensure the assistant app is running without bouncing an already-running instance.
+      var app = runningAssistantApp(bundleId: bundleId)
+      if app == nil {
+        let sem = DispatchSemaphore(value: 0)
+        var launchOk = false
+        var launchErr: String?
+        launchAssistant(appPath: resolvedAppPath) { ok, err in
+          launchOk = ok
+          launchErr = err
+          sem.signal()
+        }
+        _ = sem.wait(timeout: .now() + 4.0)
+        if !launchOk {
+          self.queue.async {
+            guard self.startGeneration == myGen else { return }
+            self.stopInternalLocked(emergency: false)
+            self.emitCurrentState(reason: "error", message: launchErr ?? "无法唤起本机语音控屏助手")
+          }
           return
         }
+        for _ in 0..<25 {
+          if let found = runningAssistantApp(bundleId: bundleId) {
+            app = found
+            break
+          }
+          usleep(100_000)
+        }
+      }
+
+      // 3. Trigger `Session -> Start Voice` via macOS Accessibility API so the assistant actually
+      //    starts listening to the microphone (simply launching/activating leaves it idle).
+      if let targetApp = app {
+        let pid = targetApp.processIdentifier
+        var triggered = false
+        for attempt in 0..<14 {
+          if self.isGenerationCancelled(myGen) { return }
+          if triggerAssistantStartVoice(pid: pid) {
+            triggered = true
+            break
+          }
+          if attempt == 2 {
+            // If menu bar wasn't ready yet, bring the assistant forward once and retry.
+            DispatchQueue.main.sync {
+              targetApp.activate()
+            }
+          }
+          usleep(120_000)
+        }
+
+        // 4. Wait until the assistant ACTUALLY opens `Mosen Virtual Audio` (`isRunningSomewhere == true`)
+        //    so our remote viewer's connection ceremony completes the exact millisecond it starts listening.
+        if triggered {
+          for _ in 0..<75 {
+            if self.isGenerationCancelled(myGen) { return }
+            if isDeviceRunningSomewhere(vdev.id) {
+              // Give CoreAudio 80ms to finalize sample rate negotiation before opening output AUHAL.
+              usleep(80_000)
+              break
+            }
+            usleep(60_000)
+          }
+        }
+      }
+
+      // 5. Start VirtualMicPlayer matched to the assistant's live negotiated sample rate, flush any
+      //    early pre-roll audio captured during lock-in, and emit authoritative `active: true`.
+      self.queue.async { [weak self] in
+        guard let self, self.startGeneration == myGen else { return }
+        let liveRate = getDeviceSampleRate(vdev.id)
+        let liveDev = AudioDeviceInfo(
+          id: vdev.id,
+          uid: vdev.uid,
+          name: vdev.name,
+          transportType: vdev.transportType,
+          inputChannels: vdev.inputChannels,
+          outputChannels: vdev.outputChannels,
+          sampleRate: liveRate
+        )
+        let newPlayer = VirtualMicPlayer(device: liveDev)
+        newPlayer.setMuted(self.muted)
+        guard newPlayer.start() else {
+          self.stopInternalLocked(emergency: false)
+          self.emitCurrentState(reason: "error", message: "无法启动虚拟麦克风音频通道")
+          return
+        }
+        for (chunk, rate) in self.preRollChunks {
+          newPlayer.pushPcm16Mono(chunk, sampleRate: rate)
+        }
+        self.preRollChunks.removeAll(keepingCapacity: false)
+        self.virtualDevice = liveDev
+        self.player = newPlayer
+        self.startingVirtualMic = false
+        self.active = true
+        self.startWatcherLocked()
         self.emitCurrentState()
       }
     }
   }
 
-  private func startTextFallbackLocked(initialMuted: Bool) {
+  private func isGenerationCancelled(_ gen: Int) -> Bool {
+    return queue.sync { self.startGeneration != gen }
+  }
+
+  private func startTextFallbackLocked(appPath resolvedAppPath: String, initialMuted: Bool) {
+    self.startGeneration += 1
+    let myGen = self.startGeneration
     self.virtualDevice = nil
     self.player = nil
+    self.startingVirtualMic = false
+    self.preRollChunks.removeAll(keepingCapacity: false)
     self.active = true
     self.muted = initialMuted
     self.activeTransportMode = "text_fallback"
     self.startWatcherLocked()
 
-    launchAssistant(appPath: self.appPath) { [weak self] ok, errMsg in
+    launchAssistant(appPath: resolvedAppPath) { [weak self] ok, errMsg in
       guard let self else { return }
       self.queue.async {
+        guard self.startGeneration == myGen else { return }
         if !ok {
           self.stopInternalLocked(emergency: false)
           self.emitCurrentState(reason: "error", message: errMsg ?? "无法唤起本机语音控屏助手")
@@ -858,25 +1076,40 @@ private final class BridgeController {
 
   func handleMute(_ nextMuted: Bool) {
     queue.async { [weak self] in
-      guard let self, self.active else { return }
+      guard let self, self.active || self.startingVirtualMic else { return }
       self.muted = nextMuted
+      if nextMuted {
+        self.preRollChunks.removeAll(keepingCapacity: false)
+      }
       self.player?.setMuted(nextMuted)
-      self.emitCurrentState()
+      if self.active {
+        self.emitCurrentState()
+      }
     }
   }
 
   func handleAudio(pcmBase64: String, sampleRate: Int) {
     guard let data = Data(base64Encoded: pcmBase64) else { return }
     queue.async { [weak self] in
-      guard let self, self.active, !self.muted, self.activeTransportMode == "virtual_mic" else { return }
-      self.player?.pushPcm16Mono(data, sampleRate: sampleRate)
+      guard let self, !self.muted, self.activeTransportMode == "virtual_mic" else { return }
+      if self.active {
+        self.player?.pushPcm16Mono(data, sampleRate: sampleRate)
+      } else if self.startingVirtualMic {
+        // Keep a rolling ~480ms pre-roll buffer while the assistant finishes opening the virtual mic
+        // so words spoken right at the lock-in transition are never clipped.
+        if self.preRollChunks.count >= 12 {
+          self.preRollChunks.removeFirst()
+        }
+        self.preRollChunks.append((data, sampleRate))
+      }
     }
   }
 
   func handleText(_ text: String) {
     queue.async { [weak self] in
       guard let self, self.active, !self.muted else { return }
-      _ = dispatchTextToAssistant(text: text, bundleId: self.bundleId, appPath: self.appPath)
+      let resolvedPath = resolveInstalledAssistantAppPath(configuredPath: self.appPath, bundleId: self.bundleId) ?? self.appPath
+      _ = dispatchTextToAssistant(text: text, bundleId: self.bundleId, appPath: resolvedPath)
     }
   }
 
@@ -921,8 +1154,11 @@ private final class BridgeController {
   }
 
   private func stopInternalLocked(emergency: Bool) {
-    let wasActive = active
+    let wasEngaged = active || startingVirtualMic
     let prevMode = activeTransportMode
+    startGeneration += 1
+    startingVirtualMic = false
+    preRollChunks.removeAll(keepingCapacity: false)
     active = false
     muted = false
     activeTransportMode = nil
@@ -931,7 +1167,13 @@ private final class BridgeController {
     player?.stop()
     player = nil
     virtualDevice = nil
-    if emergency || (wasActive && prevMode == "virtual_mic" && isAssistantRunning(bundleId: bundleId)) {
+    if (emergency || wasEngaged), let runningApp = runningAssistantApp(bundleId: bundleId) {
+      triggerAssistantStopVoice(pid: runningApp.processIdentifier, emergency: emergency)
+      if emergency {
+        sendDoubleEscapeStop()
+      }
+      usleep(120_000)
+    } else if emergency {
       sendDoubleEscapeStop()
     }
     if prevMode == "virtual_mic" || originalInputUid != nil {

@@ -337,6 +337,7 @@ test("controller ignores stale bridge boot active=false during start and honors 
 
   const started = await ctrl.start("sess-race", "continuous", (s) => states.push(s));
   assert.equal(started.active, true);
+  assert.equal(states.length, 0);
 
   fakeProc.stdout.write(
     `${JSON.stringify({
@@ -350,7 +351,7 @@ test("controller ignores stale bridge boot active=false during start and honors 
     })}\n`,
   );
   await new Promise((resolve) => setTimeout(resolve, 10));
-  assert.equal(states.at(-1)?.active, true);
+  assert.equal(states.length, 0);
 
   fakeProc.stdout.write(
     `${JSON.stringify({

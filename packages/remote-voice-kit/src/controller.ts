@@ -352,12 +352,15 @@ export function createDesktopVoiceControl(
       return errState;
     }
 
-    const optimistic: RemoteVoiceControlState = {
+    const optimistic: RemoteVoiceControlState = enrichState({
       ...probed,
       active: true,
       muted: false,
-    };
-    emitOwnerState(optimistic);
+    });
+    // Hold back `ownerOnState({ active: true })` until the native bridge confirms the assistant
+    // has opened the virtual mic, while allowing early audio/text packets into the pre-roll buffer.
+    liveState = optimistic;
+    cachedProbe = { at: Date.now(), state: optimistic };
     writeChildCommand({ type: "start", muted: false });
     return optimistic;
   }
