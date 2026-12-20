@@ -204,7 +204,7 @@ private func findVirtualLoopbackDevice(preferredName: String?) -> AudioDeviceInf
       return partial
     }
   }
-  if let bundled = devices.first(where: { $0.uid == "com.basion.mosen.virtual-audio.device" }) {
+  if let bundled = devices.first(where: { $0.uid == "com.mosen.virtual-audio.device" }) {
     return bundled
   }
   let priorityPatterns = [
