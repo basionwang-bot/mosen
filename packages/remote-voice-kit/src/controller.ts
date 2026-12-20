@@ -110,6 +110,7 @@ export function createDesktopVoiceControl(
 
   let disposed = false;
   let installingDriver = false;
+  let awaitingBridgeStart = false;
   let ownerSessionId: string | null = null;
   let ownerOnState: ((state: RemoteVoiceControlState) => void) | null = null;
   let child: ChildProcessWithoutNullStreams | null = null;
@@ -173,6 +174,7 @@ export function createDesktopVoiceControl(
   function teardownChild(forceKill = false) {
     clearTimeout(stopKillTimer);
     stopKillTimer = undefined;
+    awaitingBridgeStart = false;
     const target = child;
     child = null;
     stdoutBuf = "";
@@ -223,7 +225,21 @@ export function createDesktopVoiceControl(
           const parsed = JSON.parse(line) as { type?: string };
           if (parsed.type === "state") {
             const next = parseRemoteVoiceControlState(parsed);
-            if (next) emitOwnerState(next);
+            if (next) {
+              if (next.active) {
+                awaitingBridgeStart = false;
+                emitOwnerState(next);
+              } else if (awaitingBridgeStart) {
+                // Ignore stale idle snapshots (e.g. bridge boot or prior stop) while waiting
+                // for our in-flight `start` command; still propagate real startup failures.
+                if (!next.available || next.reason) {
+                  awaitingBridgeStart = false;
+                  emitOwnerState(next);
+                }
+              } else {
+                emitOwnerState(next);
+              }
+            }
           }
         } catch {
           // Ignore malformed bridge output line.
@@ -235,6 +251,7 @@ export function createDesktopVoiceControl(
       if (child === proc) {
         child = null;
         stdoutBuf = "";
+        awaitingBridgeStart = false;
         if (liveState.active) {
           emitOwnerState({
             ...liveState,
@@ -278,7 +295,7 @@ export function createDesktopVoiceControl(
       const parsed = firstLine ? parseRemoteVoiceControlState(JSON.parse(firstLine)) : null;
       const base = parsed ?? unavailableState("error", "Unable to read voice bridge state");
       const merged =
-        child && liveState.active
+        child && (liveState.active || awaitingBridgeStart)
           ? {
               ...base,
               active: liveState.active,
@@ -308,7 +325,10 @@ export function createDesktopVoiceControl(
       onState(locked);
       return locked;
     }
-    const probed = await probe({ force: true });
+    const probed =
+      cachedProbe?.state.available && Date.now() - cachedProbe.at < PROBE_CACHE_TTL_MS
+        ? enrichState(cachedProbe.state)
+        : await probe({ force: true });
     if (!probed.available) {
       onState(probed);
       return probed;
@@ -322,9 +342,11 @@ export function createDesktopVoiceControl(
     stopKillTimer = undefined;
     ownerSessionId = sessionId;
     ownerOnState = onState;
+    awaitingBridgeStart = true;
 
     const proc = ensureChild();
     if (!proc) {
+      awaitingBridgeStart = false;
       const errState = unavailableState("unavailable", "Voice control bridge binary is missing");
       onState(errState);
       return errState;
@@ -449,6 +471,7 @@ export function createDesktopVoiceControl(
       child &&
       !child.killed
     ) {
+      awaitingBridgeStart = true;
       writeChildCommand({ type: "start", muted: liveState.muted });
       return publish({
         ...latest,
@@ -476,6 +499,7 @@ export function createDesktopVoiceControl(
     }
     const emergency = Boolean(options?.emergency);
     const prevCallback = ownerOnState;
+    awaitingBridgeStart = false;
     ownerSessionId = null;
     ownerOnState = null;
 
@@ -520,6 +544,7 @@ export function createDesktopVoiceControl(
 
   function dispose() {
     disposed = true;
+    awaitingBridgeStart = false;
     ownerSessionId = null;
     ownerOnState = null;
     if (child) {

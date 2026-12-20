@@ -13,7 +13,8 @@ import {
 } from "./index.js";
 
 function createFakeBridgeProcess() {
-  const proc = new EventEmitter() as ChildProcessWithoutNullStreams & {
+  const proc = new EventEmitter() as Omit<ChildProcessWithoutNullStreams, "stdout"> & {
+    stdout: PassThrough;
     writtenLines: Array<Record<string, unknown>>;
     killCount: number;
   };
@@ -308,5 +309,75 @@ test("controller recovers calmly on cancelled admin prompt and supports crash-sa
   await ctrl.restorePendingMic();
   assert.equal(restoreArgs.length, 1);
   assert.ok(restoreArgs[0]?.includes("--restore"));
+  ctrl.dispose();
+});
+
+test("controller ignores stale bridge boot active=false during start and honors later stops", async () => {
+  const fakeProc = createFakeBridgeProcess();
+  const states: RemoteVoiceControlState[] = [];
+  const ctrl = createDesktopVoiceControl({
+    platform: "darwin",
+    userDataDir: "/tmp/mosen-rvk-test",
+    voiceBridgePath: "/mock/mosen-voice-bridge",
+    isLocked: () => false,
+    execProbe: async () => ({
+      stdout: JSON.stringify({
+        type: "state",
+        available: true,
+        active: false,
+        muted: false,
+        assistantRunning: true,
+        transportMode: "virtual_mic",
+        virtualMicReady: true,
+        virtualMicName: "Mosen Virtual Audio",
+      }),
+    }),
+    spawnBridge: () => fakeProc,
+  });
+
+  const started = await ctrl.start("sess-race", "continuous", (s) => states.push(s));
+  assert.equal(started.active, true);
+
+  fakeProc.stdout.write(
+    `${JSON.stringify({
+      type: "state",
+      available: true,
+      active: false,
+      muted: false,
+      assistantRunning: true,
+      transportMode: "virtual_mic",
+      virtualMicReady: true,
+    })}\n`,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(states.at(-1)?.active, true);
+
+  fakeProc.stdout.write(
+    `${JSON.stringify({
+      type: "state",
+      available: true,
+      active: true,
+      muted: false,
+      assistantRunning: true,
+      transportMode: "virtual_mic",
+      virtualMicReady: true,
+    })}\n`,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(states.at(-1)?.active, true);
+
+  fakeProc.stdout.write(
+    `${JSON.stringify({
+      type: "state",
+      available: true,
+      active: false,
+      muted: false,
+      assistantRunning: false,
+      transportMode: "virtual_mic",
+      virtualMicReady: true,
+    })}\n`,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(states.at(-1)?.active, false);
   ctrl.dispose();
 });

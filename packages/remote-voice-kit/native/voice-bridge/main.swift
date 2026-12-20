@@ -992,7 +992,10 @@ private func runMain() {
   intSource.resume()
   termSource.resume()
 
-  controller.emitCurrentState()
+  // Do NOT emit an unsolicited `active: false` snapshot on boot: the parent controller
+  // writes `{"type":"start"}` immediately after spawn, and an eager idle snapshot races
+  // with optimistic activation on remote viewers. State is emitted on explicit `probe`,
+  // `start`, `mute`, `stop`, and assistant lifecycle changes.
 
   // Read line-delimited JSON commands from stdin until EOF.
   DispatchQueue.global(qos: .userInteractive).async {
