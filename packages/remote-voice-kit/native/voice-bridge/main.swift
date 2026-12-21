@@ -692,15 +692,19 @@ private func isStopSessionMenuTitle(_ title: String) -> Bool {
 
 /// Triggers the native assistant's `Session -> Start Voice` command via macOS Accessibility API
 /// so it immediately opens live voice listening on our virtual microphone without AppleScript popups.
-/// If the assistant was already listening on a different (physical) mic, stops and restarts voice
-/// so it binds cleanly to `virtualDeviceId`.
-private func triggerAssistantStartVoice(pid: pid_t, virtualDeviceId: AudioDeviceID) -> Bool {
+/// When `allowRebind` is true (initial start only) and the assistant was already listening on a
+/// different (physical) mic, stops and restarts voice so it binds cleanly to `virtualDeviceId`.
+private func triggerAssistantStartVoice(
+  pid: pid_t,
+  virtualDeviceId: AudioDeviceID,
+  allowRebind: Bool
+) -> Bool {
   let items = findAssistantSessionMenuItems(pid: pid)
   if let stopVoice = items.first(where: { isStopVoiceMenuTitle($0.title) && $0.enabled }) {
-    if isDeviceRunningSomewhere(virtualDeviceId) {
+    if isDeviceRunningSomewhere(virtualDeviceId) || !allowRebind {
       return true
     }
-    // Already listening on another mic — bounce Stop Voice so the next attempt binds Mosen Virtual Audio.
+    // Already listening on another mic before our start -> bounce Stop Voice once so it binds Mosen Virtual Audio.
     _ = AXUIElementPerformAction(stopVoice.element, kAXPressAction as CFString)
     usleep(280_000)
     let refreshed = findAssistantSessionMenuItems(pid: pid)
@@ -1006,7 +1010,11 @@ private final class BridgeController {
       var triggered = false
       for attempt in 0..<14 {
         if self.isGenerationCancelled(myGen) { return }
-        if triggerAssistantStartVoice(pid: pid, virtualDeviceId: vdev.id) {
+        if triggerAssistantStartVoice(
+          pid: pid,
+          virtualDeviceId: vdev.id,
+          allowRebind: attempt == 0
+        ) {
           triggered = true
           break
         }
@@ -1020,7 +1028,7 @@ private final class BridgeController {
 
       var micOpened = false
       if triggered {
-        for tick in 0..<85 {
+        for tick in 0..<100 {
           if self.isGenerationCancelled(myGen) { return }
           if isDeviceRunningSomewhere(vdev.id) {
             micOpened = true
@@ -1028,9 +1036,9 @@ private final class BridgeController {
             usleep(90_000)
             break
           }
-          // Mid-way retry: if the first menu press didn't engage (e.g. menu wasn't ready), nudge once.
-          if tick == 30 {
-            _ = triggerAssistantStartVoice(pid: pid, virtualDeviceId: vdev.id)
+          // Only re-press if `Start Voice` is STILL enabled (never cancel an in-flight `Stop Voice` startup).
+          if tick == 45 {
+            _ = triggerAssistantStartVoice(pid: pid, virtualDeviceId: vdev.id, allowRebind: false)
           }
           usleep(60_000)
         }
