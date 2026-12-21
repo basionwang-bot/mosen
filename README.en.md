@@ -26,7 +26,7 @@
 
 🇨🇳 [简体中文](./README.md) · 🇺🇸 **English**
 
-### [Download All Platforms (GitHub Releases)](https://github.com/basionwang-bot/mosen/releases/latest) · [China High-Speed Mirror (COS)](https://basion.wang/mosen/download/) · [iOS App Store (US)](https://apps.apple.com/us/app/mosen/id6795076829) · [Open Web Workspace](https://app.hermespet.cc)
+### [Download All Platforms (GitHub Releases)](https://github.com/basionwang-bot/mosen/releases/latest) · [China High-Speed Mirror (COS)](https://basion.wang/mosen/download/) · [iOS App Store (US)](https://apps.apple.com/us/app/mosen/id6795076829) · [Mosen Harness & CLI ↗](https://github.com/basionwang-bot/mosen-harness) · [Open Web Workspace](https://app.hermespet.cc)
 
 <sub>macOS · Windows · Linux · iOS · Android + Open-Source Android Call Terminal · If you find Mosen useful, please consider giving us a ⭐ <b>Star</b>!</sub>
 
@@ -71,8 +71,9 @@ We follow a transparent **Open-Core** model: our standalone frameworks, edge sec
   <img src="./assets/architecture-diy.svg" alt="Mosen Cloud Brain and Open-Source Edge Architecture" width="100%" />
 </p>
 
-| Path                                                        | Package / Project                  | What You Can Audit, Reuse, or Hack On                                                                                                                                                                                                                                                                                                                                                                   | License                   |
+| Path / Repo                                                 | Package / Project                  | What You Can Audit, Reuse, or Hack On                                                                                                                                                                                                                                                                                                                                                                   | License                   |
 | :---------------------------------------------------------- | :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------ |
+| [**`basionwang-bot/mosen-harness` ↗**](https://github.com/basionwang-bot/mosen-harness) | **`@mosen/harness` & `@mosen/cli`** | **Mosen's clean-room Agent Harness v2 & Monolith Editorial terminal coding agent (`mosen`)**: streaming speculative tool dispatch, lazy prototype-safe schema repair, idempotent micro-retry, thrashing guard, and KV-cache-preserving context optimization; `15/15 (100%)` Pass@1 (`-12.8%` vs Claude Code, `-29.4%` vs Codex CLI on identical `gpt-6.2-sol`), zero dependency on `pi-agent-core` | `Apache-2.0`              |
 | [`packages/remote-voice-kit`](./packages/remote-voice-kit/) | **`@mosen/remote-voice-kit`**      | **Remote voice control for macOS AI desktop assistants (ChatGPT Skydive / Codex workflows)**: bundled 88 KB universal CoreAudio `AudioServerPlugIn` virtual mic (`MosenAudio.driver`, zero-download, zero-reboot 1-tap activation, never hijacks speakers) + native Swift HAL/AX bridge (zero-driver typing fallback, `Esc × 2` emergency stop, crash-safe mic restore) + zero-dep dual-mode controller | `Apache-2.0`              |
 | [`apps/android-phone`](./apps/android-phone/)               | **Mosen Phone (Android Terminal)** | Full Kotlin / Jetpack Compose app: rootless UID 2000 `MosenHelperMain` + `ShellCallAudio` digital PCM call injection (`DIRECT`/`REDIRECT`), 180 Hz high-pass + adaptive noise-gate DSP, full-duplex `call.interrupt` barge-in, native `InCallService`, 6-digit pairing & optional launcher mode                                                                                                         | `Apache-2.0`              |
 | [`packages/sandbox-kit`](./packages/sandbox-kit/)           | **`@mosen/sandbox-kit`**           | Provider-neutral `SandboxProvider` contract, hard security guard (blocking IMDS/cloud metadata probes, container sockets, sensitive `/proc/1` & host paths, and escape primitives), deterministic `InMemorySandboxProvider` & reusable `runSandboxConformanceSuite()`                                                                                                                                   | `Apache-2.0`              |
@@ -218,8 +219,20 @@ await voice.restorePendingMic();
 const state = await voice.probe({ force: true }); // Works Day-0 via text_fallback or virtual_mic
 ```
 
+### 6. Run Mosen Harness v2 & Mosen Code CLI (`@mosen/harness` / `@mosen/cli`)
+
+> Companion repository: [github.com/basionwang-bot/mosen-harness ↗](https://github.com/basionwang-bot/mosen-harness) (Monolith Editorial Dark/Light CLI, reproducible 3-track benchmarks, and standalone TypeScript SDK)
+
+```bash
+git clone https://github.com/basionwang-bot/mosen-harness.git
+cd mosen-harness
+pnpm install && pnpm build && pnpm test && pnpm bench
+node packages/cli/bin/mosen.mjs
+```
+
 Technical guides:
 
+- [**Mosen Harness v2 & Mosen Code CLI Repository ↗**](https://github.com/basionwang-bot/mosen-harness)
 - [Remote Voice Control × ChatGPT Skydive / Codex Architecture](./docs/remote-voice-control.md)
 - [`@mosen/remote-voice-kit` Developer Guide](./packages/remote-voice-kit/README.md)
 - [Mosen Phone Android Terminal Guide](./apps/android-phone/README.md)

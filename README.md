@@ -26,7 +26,7 @@
 
 🇨🇳 **简体中文** · 🇺🇸 [English](./README.en.md)
 
-### [下载全平台安装包（GitHub Releases）](https://github.com/basionwang-bot/mosen/releases/latest) · [国内高速下载（上海 COS）](https://basion.wang/mosen/download/) · [iOS 美区 App Store](https://apps.apple.com/us/app/mosen/id6795076829) · [打开 Web 工作台](https://app.hermespet.cc)
+### [下载全平台安装包（GitHub Releases）](https://github.com/basionwang-bot/mosen/releases/latest) · [国内高速下载（上海 COS）](https://basion.wang/mosen/download/) · [iOS 美区 App Store](https://apps.apple.com/us/app/mosen/id6795076829) · [Mosen Harness & CLI ↗](https://github.com/basionwang-bot/mosen-harness) · [打开 Web 工作台](https://app.hermespet.cc)
 
 <sub>覆盖 macOS / Windows / Linux / iOS / Android + 独立安卓电话终端 · 如果 Mosen 对你有启发，欢迎点右上角 ⭐ <b>Star</b> 支持我们！</sub>
 
@@ -71,10 +71,11 @@
   <img src="./assets/architecture-diy.svg" alt="Mosen 云端大脑与开源端侧生态架构图" width="100%" />
 </p>
 
-### 已开源的 5 大核心框架 + 硬件与技能生态
+### 已开源的 6 大核心框架 + 硬件与技能生态
 
-| 路径                                                        | 模块名                        | 技术亮点（可直接复用或二开）                                                                                                                                                                                                                                                                                        | 协议                      |
+| 路径 / 仓库                                                 | 模块名                        | 技术亮点（可直接复用或二开）                                                                                                                                                                                                                                                                                        | 协议                      |
 | :---------------------------------------------------------- | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------ |
+| [**`basionwang-bot/mosen-harness` ↗**](https://github.com/basionwang-bot/mosen-harness) | **`@mosen/harness` & `@mosen/cli`** | **Mosen 下一代洁净室 Agent Harness v2 与极简刊物风终端编程工具（`mosen`）**：流式工具抢跑、懒加载安全参数纠偏、瞬态微重试、鬼打墙熔断与 KV 缓存友好上下文外置；同模型国际三赛道实测 `15/15 (100%)` Pass@1，中位数几何均值快于 Claude Code `12.8%`、快于 Codex CLI `29.4%`，对 `pi-agent-core` 零依赖 | `Apache-2.0`              |
 | [`packages/remote-voice-kit`](./packages/remote-voice-kit/) | **`@mosen/remote-voice-kit`** | **远程语音直控 Mac 桌面 AI 助手（ChatGPT Skydive / Codex 工作流）**：内置 88 KB 自研通用 CoreAudio `AudioServerPlugIn` 虚拟麦克风（`MosenAudio.driver`，免下载、免重启一键热激活，不抢系统扬声器）+ 原生 Swift 推流/AX 桥接（零驱动 Typing 兜底防环境音、`Esc × 2` 急停、崩溃自动还原原麦）+ 零依赖双轨协议与编排器 | `Apache-2.0`              |
 | [`apps/android-phone`](./apps/android-phone/)               | **Mosen Phone 安卓电话终端**  | 完整原生 Kotlin / Jetpack Compose 项目：免 Root UID 2000 助手（`MosenHelperMain` + `ShellCallAudio`）实现 `DIRECT`/`REDIRECT` 纯数字静音通话音频注入、180 Hz 高通 + 自适应噪声门限滤波、全双工防误触打断（`call.interrupt`）、原生 `InCallService`、6 位配对码与可选桌面启动器模式                                  | `Apache-2.0`              |
 | [`packages/sandbox-kit`](./packages/sandbox-kit/)           | **`@mosen/sandbox-kit`**      | 提供商中立的 `SandboxProvider` 统一接口、硬安全守卫（拦截 AWS/GCP/阿里云/腾讯云元数据探测、容器 Socket、`/proc/1` 内核敏感路径及 `nsenter`/`unshare`/`mount` 等逃逸原语）、离线 `InMemorySandboxProvider` 与可复用 `runSandboxConformanceSuite()` 一致性测试套件                                                    | `Apache-2.0`              |
@@ -224,8 +225,20 @@ await voice.restorePendingMic();
 const state = await voice.probe({ force: true }); // virtual_mic 或零驱动 text_fallback 即开即用
 ```
 
+### 6. 用 `mosen-harness` 启动极速终端编码 Agent 与自研 Harness v2
+
+> 独立仓库：[github.com/basionwang-bot/mosen-harness ↗](https://github.com/basionwang-bot/mosen-harness)（含深浅双主题 Monolith Editorial 终端界面、国际三赛道可复现评测脚本与 `@mosen/harness` TypeScript SDK）
+
+```bash
+git clone https://github.com/basionwang-bot/mosen-harness.git
+cd mosen-harness
+pnpm install && pnpm build && pnpm test && pnpm bench
+node packages/cli/bin/mosen.mjs
+```
+
 更多深入文档：
 
+- [**Mosen Harness v2 & Mosen Code CLI 独立开源仓库 ↗**](https://github.com/basionwang-bot/mosen-harness)
 - [远控语音直通 × ChatGPT Skydive / Codex 架构白皮书](./docs/remote-voice-control.md)
 - [`@mosen/remote-voice-kit` 编译与接入指南](./packages/remote-voice-kit/README.md)
 - [Mosen Phone 免 Root 安卓电话终端架构与编译指南](./apps/android-phone/README.md)
