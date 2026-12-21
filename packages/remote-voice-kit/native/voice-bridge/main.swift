@@ -324,8 +324,9 @@ private final class VirtualMicPlayer {
 
     lock.withLock {
       if muted { return }
-      let maxBuffered = Int(outputRate * 0.36)
-      let targetBuffered = Int(outputRate * 0.10)
+      // Generous cellular jitter headroom (~700ms ceiling) so 5G packet bursts never clip syllables.
+      let maxBuffered = Int(outputRate * 0.70)
+      let targetBuffered = Int(outputRate * 0.18)
       if count > maxBuffered {
         let drop = count - targetBuffered
         readIndex = (readIndex + drop) % capacity
@@ -691,10 +692,22 @@ private func isStopSessionMenuTitle(_ title: String) -> Bool {
 
 /// Triggers the native assistant's `Session -> Start Voice` command via macOS Accessibility API
 /// so it immediately opens live voice listening on our virtual microphone without AppleScript popups.
-private func triggerAssistantStartVoice(pid: pid_t) -> Bool {
+/// If the assistant was already listening on a different (physical) mic, stops and restarts voice
+/// so it binds cleanly to `virtualDeviceId`.
+private func triggerAssistantStartVoice(pid: pid_t, virtualDeviceId: AudioDeviceID) -> Bool {
   let items = findAssistantSessionMenuItems(pid: pid)
-  if items.contains(where: { isStopVoiceMenuTitle($0.title) && $0.enabled }) {
-    return true
+  if let stopVoice = items.first(where: { isStopVoiceMenuTitle($0.title) && $0.enabled }) {
+    if isDeviceRunningSomewhere(virtualDeviceId) {
+      return true
+    }
+    // Already listening on another mic — bounce Stop Voice so the next attempt binds Mosen Virtual Audio.
+    _ = AXUIElementPerformAction(stopVoice.element, kAXPressAction as CFString)
+    usleep(280_000)
+    let refreshed = findAssistantSessionMenuItems(pid: pid)
+    if let startAfterStop = refreshed.first(where: { isStartVoiceMenuTitle($0.title) && $0.enabled }) {
+      return AXUIElementPerformAction(startAfterStop.element, kAXPressAction as CFString) == .success
+    }
+    return false
   }
   if let startItem = items.first(where: { isStartVoiceMenuTitle($0.title) && $0.enabled }) {
     return AXUIElementPerformAction(startItem.element, kAXPressAction as CFString) == .success
@@ -909,6 +922,16 @@ private final class BridgeController {
   }
 
   private func startVirtualMicLocked(vdev: AudioDeviceInfo, appPath resolvedAppPath: String, initialMuted: Bool) {
+    // 0. Accessibility permission is required to press `Session -> Start Voice` reliably.
+    //    Report honestly instead of pretending to connect to a silent assistant.
+    if !AXIsProcessTrusted() {
+      self.emitCurrentState(
+        reason: "permission_denied",
+        message: "请在 Mac「系统设置 → 隐私与安全性 → 辅助功能」中重新开启 Mosen 后重试"
+      )
+      return
+    }
+
     // 1. Save current system default input UID and switch to the virtual mic FIRST so that when
     //    the assistant starts voice capture, it binds directly to Mosen Virtual Audio.
     if let currentId = getDefaultInputDeviceId(),
@@ -968,42 +991,64 @@ private final class BridgeController {
         }
       }
 
-      // 3. Trigger `Session -> Start Voice` via macOS Accessibility API so the assistant actually
-      //    starts listening to the microphone (simply launching/activating leaves it idle).
-      if let targetApp = app {
-        let pid = targetApp.processIdentifier
-        var triggered = false
-        for attempt in 0..<14 {
+      guard let targetApp = app else {
+        self.queue.async {
+          guard self.startGeneration == myGen else { return }
+          self.stopInternalLocked(emergency: false)
+          self.emitCurrentState(reason: "error", message: "未检测到正在运行的语音控屏助手")
+        }
+        return
+      }
+
+      // 3. Trigger `Session -> Start Voice` via macOS Accessibility API and verify the assistant
+      //    ACTUALLY opens `Mosen Virtual Audio` (`isRunningSomewhere == true`).
+      let pid = targetApp.processIdentifier
+      var triggered = false
+      for attempt in 0..<14 {
+        if self.isGenerationCancelled(myGen) { return }
+        if triggerAssistantStartVoice(pid: pid, virtualDeviceId: vdev.id) {
+          triggered = true
+          break
+        }
+        if attempt == 2 {
+          DispatchQueue.main.sync {
+            targetApp.activate()
+          }
+        }
+        usleep(120_000)
+      }
+
+      var micOpened = false
+      if triggered {
+        for tick in 0..<85 {
           if self.isGenerationCancelled(myGen) { return }
-          if triggerAssistantStartVoice(pid: pid) {
-            triggered = true
+          if isDeviceRunningSomewhere(vdev.id) {
+            micOpened = true
+            // Give CoreAudio 90ms to finalize sample rate negotiation before opening output AUHAL.
+            usleep(90_000)
             break
           }
-          if attempt == 2 {
-            // If menu bar wasn't ready yet, bring the assistant forward once and retry.
-            DispatchQueue.main.sync {
-              targetApp.activate()
-            }
+          // Mid-way retry: if the first menu press didn't engage (e.g. menu wasn't ready), nudge once.
+          if tick == 30 {
+            _ = triggerAssistantStartVoice(pid: pid, virtualDeviceId: vdev.id)
           }
-          usleep(120_000)
-        }
-
-        // 4. Wait until the assistant ACTUALLY opens `Mosen Virtual Audio` (`isRunningSomewhere == true`)
-        //    so our remote viewer's connection ceremony completes the exact millisecond it starts listening.
-        if triggered {
-          for _ in 0..<75 {
-            if self.isGenerationCancelled(myGen) { return }
-            if isDeviceRunningSomewhere(vdev.id) {
-              // Give CoreAudio 80ms to finalize sample rate negotiation before opening output AUHAL.
-              usleep(80_000)
-              break
-            }
-            usleep(60_000)
-          }
+          usleep(60_000)
         }
       }
 
-      // 5. Start VirtualMicPlayer matched to the assistant's live negotiated sample rate, flush any
+      if !micOpened {
+        self.queue.async {
+          guard self.startGeneration == myGen else { return }
+          self.stopInternalLocked(emergency: false)
+          self.emitCurrentState(
+            reason: "error",
+            message: "电脑端语音助手未进入聆听状态，请确认已登录并开启辅助功能权限后重试"
+          )
+        }
+        return
+      }
+
+      // 4. Start VirtualMicPlayer matched to the assistant's live negotiated sample rate, flush any
       //    early pre-roll audio captured during lock-in, and emit authoritative `active: true`.
       self.queue.async { [weak self] in
         guard let self, self.startGeneration == myGen else { return }
