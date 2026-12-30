@@ -33,19 +33,21 @@
 
 🇨🇳 [简体中文](./README.md) · 🇺🇸 **English**
 
-<h4>
-  <a href="https://basion.wang/mosen/docs/">📖 Official Handbook</a>
-  &nbsp;·&nbsp;
-  <a href="#-download-across-every-device">⬇️ Downloads</a>
-  &nbsp;·&nbsp;
-  <a href="#-real-product-showcase">✨ Product Showcase</a>
-  &nbsp;·&nbsp;
-  <a href="#-open-core-architecture--frameworks">🧩 Open-Core Stack</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/basionwang-bot/mosen-harness">⚡ Mosen Harness ↗</a>
-  &nbsp;·&nbsp;
-  <a href="https://app.hermespet.cc">🌐 Open Workspace ↗</a>
-</h4>
+<p>
+  <strong>
+    <a href="https://basion.wang/mosen/docs/">Official Handbook</a>
+    &nbsp;·&nbsp;
+    <a href="#-download-across-every-device">Downloads</a>
+    &nbsp;·&nbsp;
+    <a href="#-real-product-showcase">Showcase</a>
+    &nbsp;·&nbsp;
+    <a href="#-open-core-architecture--frameworks">Open-Core</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/basionwang-bot/mosen-harness">Mosen Harness ↗</a>
+    &nbsp;·&nbsp;
+    <a href="https://app.hermespet.cc">Open Workspace ↗</a>
+  </strong>
+</p>
 
 <sub>Web · macOS · Windows · Linux · iOS · Android · Rootless Android Phone Terminal · ESP32 Hardware — If Mosen sparks an idea, consider giving us a ⭐ <b>Star</b>!</sub>
 

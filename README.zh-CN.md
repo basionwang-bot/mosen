@@ -33,19 +33,21 @@
 
 🇨🇳 **简体中文** · 🇺🇸 [English](./README.en.md)
 
-<h4>
-  <a href="https://basion.wang/mosen/docs/">📖 官方实景使用手册</a>
-  &nbsp;·&nbsp;
-  <a href="#-全平台客户端下载国内高速--github-releases">⬇️ 全平台高速下载</a>
-  &nbsp;·&nbsp;
-  <a href="#-核心产品实景一览">✨ 核心产品实景</a>
-  &nbsp;·&nbsp;
-  <a href="#-开源边界与核心框架open-core">🧩 开源核心框架</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/basionwang-bot/mosen-harness">⚡ Mosen Harness ↗</a>
-  &nbsp;·&nbsp;
-  <a href="https://app.hermespet.cc">🌐 打开工作台 ↗</a>
-</h4>
+<p>
+  <strong>
+    <a href="https://basion.wang/mosen/docs/">实景使用手册</a>
+    &nbsp;·&nbsp;
+    <a href="#-全平台客户端下载国内高速--github-releases">全平台下载</a>
+    &nbsp;·&nbsp;
+    <a href="#-核心产品实景一览">核心实景</a>
+    &nbsp;·&nbsp;
+    <a href="#-开源边界与核心框架open-core">开源框架</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/basionwang-bot/mosen-harness">Mosen Harness ↗</a>
+    &nbsp;·&nbsp;
+    <a href="https://app.hermespet.cc">打开工作台 ↗</a>
+  </strong>
+</p>
 
 <sub>Web · macOS · Windows · Linux · iOS · Android · Mosen Phone 安卓副机 · ESP32 硬件 — 如果 Mosen 对你有启发，欢迎点右上角 ⭐ <b>Star</b> 支持我们！</sub>
 
